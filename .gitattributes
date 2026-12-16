@@ -1,0 +1,4 @@
+# Microsoft's icon files must stay byte-identical to the download: no line-ending conversion.
+icons/** -text
+# The built diagram embeds those bytes; keep it exactly as the script wrote it.
+diagrams/**/*.svg -text

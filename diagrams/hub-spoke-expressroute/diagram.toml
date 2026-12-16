@@ -1,0 +1,354 @@
+# Hub-and-spoke network with ExpressRoute to on-premises.
+# Built by tools/build_diagram.py into diagram.svg. Coordinates are SVG user units (px), origin top-left.
+# Nodes are placed by the centre of their icon. Connections run from one node's side to another's,
+# through optional waypoints ("via"); "end" replaces the target point when a line stops at a container edge.
+
+[diagram]
+title = "Hub-and-spoke network with ExpressRoute to on-premises"
+version = "0.1 (prototype)"
+date = "2026-12-16"
+width = 1240
+height = 680
+description = "On-premises network connects through an ExpressRoute circuit to a gateway in the hub virtual network. Azure Firewall in the hub inspects traffic to two peered spoke virtual networks. Azure Bastion gives administrative access. Diagnostics go to a Log Analytics workspace."
+
+[icons]
+building = "icons/m365/Building.svg"
+expressroute = "icons/azure-v25/10079-icon-service-ExpressRoute-Circuits.svg"
+gateway = "icons/azure-v25/10063-icon-service-Virtual-Network-Gateways.svg"
+firewall = "icons/azure-v25/10084-icon-service-Firewalls.svg"
+bastion = "icons/azure-v25/02422-icon-service-Bastions.svg"
+vnet = "icons/azure-v25/10061-icon-service-Virtual-Networks.svg"
+vm = "icons/azure-v25/10021-icon-service-Virtual-Machine.svg"
+nsg = "icons/azure-v25/10067-icon-service-Network-Security-Groups.svg"
+loganalytics = "icons/azure-v25/00009-icon-service-Log-Analytics-Workspaces.svg"
+
+# ---------------------------------------------------------------- containers
+# kind: onprem | region | vnet | subnet. Drawn in this order, so outer boxes come first.
+# label_pos: above (centred over the box), top-left, top-center, icon-right (beside a corner icon).
+# icon_corner: tl | tr | bl | br puts a small icon centred on that corner of the border.
+
+[[containers]]
+id = "onprem"
+kind = "onprem"
+label = "On-premises network"
+label_pos = "above"
+x = 24
+y = 220
+w = 180
+h = 180
+
+[[containers]]
+id = "region"
+kind = "region"
+label = "Azure region"
+label_pos = "top-left"
+x = 384
+y = 84
+w = 832
+h = 572
+
+[[containers]]
+id = "hub"
+kind = "vnet"
+label = "Hub virtual network"
+label_pos = "icon-right"
+icon = "vnet"
+icon_corner = "tl"
+x = 420
+y = 132
+w = 340
+h = 320
+
+[[containers]]
+id = "gwsubnet"
+kind = "subnet"
+label = "GatewaySubnet"
+label_pos = "top-center"
+x = 440
+y = 236
+w = 140
+h = 124
+
+[[containers]]
+id = "bastionsubnet"
+kind = "subnet"
+label = "AzureBastionSubnet"
+label_pos = "top-center"
+x = 604
+y = 156
+w = 136
+h = 116
+
+[[containers]]
+id = "fwsubnet"
+kind = "subnet"
+label = "AzureFirewallSubnet"
+label_pos = "top-center"
+x = 604
+y = 300
+w = 136
+h = 124
+
+[[containers]]
+id = "spoke1"
+kind = "vnet"
+label = "Spoke virtual network 1 (production)"
+label_pos = "top-center"
+icon = "vnet"
+icon_corner = "br"
+x = 850
+y = 132
+w = 336
+h = 220
+
+[[containers]]
+id = "spoke1subnet"
+kind = "subnet"
+label = "Workload subnet"
+label_pos = "top-center"
+icon = "nsg"
+icon_corner = "bl"
+x = 870
+y = 164
+w = 296
+h = 158
+
+[[containers]]
+id = "spoke2"
+kind = "vnet"
+label = "Spoke virtual network 2 (nonproduction)"
+label_pos = "top-center"
+icon = "vnet"
+icon_corner = "br"
+x = 850
+y = 408
+w = 336
+h = 220
+
+[[containers]]
+id = "spoke2subnet"
+kind = "subnet"
+label = "Workload subnet"
+label_pos = "top-center"
+icon = "nsg"
+icon_corner = "bl"
+x = 870
+y = 440
+w = 296
+h = 158
+
+# ---------------------------------------------------------------- nodes
+# size is the icon's square box; the icon keeps its own aspect ratio inside it.
+
+[[nodes]]
+id = "datacenter"
+icon = "building"
+label = "Corporate\ndatacenter"
+x = 110
+y = 300
+
+[[nodes]]
+id = "circuit"
+icon = "expressroute"
+label = "ExpressRoute circuit\n(connectivity provider)"
+x = 284
+y = 300
+
+[[nodes]]
+id = "gateway"
+icon = "gateway"
+label = "ExpressRoute\ngateway"
+x = 510
+y = 300
+
+[[nodes]]
+id = "bastion"
+icon = "bastion"
+label = "Azure Bastion"
+x = 672
+y = 208
+
+[[nodes]]
+id = "firewall"
+icon = "firewall"
+label = "Azure Firewall"
+x = 672
+y = 356
+
+[[nodes]]
+id = "vm1a"
+icon = "vm"
+label = "Virtual\nmachine"
+x = 975
+y = 232
+
+[[nodes]]
+id = "vm1b"
+icon = "vm"
+label = "Virtual\nmachine"
+x = 1075
+y = 232
+
+[[nodes]]
+id = "vm2a"
+icon = "vm"
+label = "Virtual\nmachine"
+x = 975
+y = 508
+
+[[nodes]]
+id = "vm2b"
+icon = "vm"
+label = "Virtual\nmachine"
+x = 1075
+y = 508
+
+[[nodes]]
+id = "logs"
+icon = "loganalytics"
+label = "Log Analytics\nworkspace"
+x = 590
+y = 560
+
+# ---------------------------------------------------------------- connections
+# kind: traffic (black dotted) | diagnostic (grey dotted). All one-way: the arrowhead is at the target.
+# sides: l | r | t | b. "b" starts below the node's label.
+
+[[connections]]
+from = "datacenter"
+from_side = "r"
+to = "circuit"
+to_side = "l"
+kind = "traffic"
+label = "Private\npeering"
+label_at = [232, 284]
+
+[[connections]]
+from = "circuit"
+from_side = "r"
+to = "gateway"
+to_side = "l"
+kind = "traffic"
+label = "Connection"
+label_at = [350, 290]
+
+[[connections]]
+from = "gateway"
+from_side = "r"
+to = "firewall"
+to_side = "l"
+kind = "traffic"
+via = [[588, 300], [588, 356]]
+
+[[connections]]
+from = "firewall"
+from_side = "r"
+to = "vm1a"
+kind = "traffic"
+via = [[790, 356], [790, 276]]
+end = [870, 276]
+label = "Peering"
+label_at = [830, 266]
+
+[[connections]]
+from = "firewall"
+from_side = "r"
+to = "vm2a"
+kind = "traffic"
+via = [[790, 356], [790, 508]]
+end = [870, 508]
+label = "Peering"
+label_at = [830, 498]
+
+[[connections]]
+from = "bastion"
+from_side = "r"
+to = "vm1a"
+kind = "traffic"
+end = [870, 208]
+label = "RDP/SSH"
+label_at = [820, 196]
+
+[[connections]]
+from = "gateway"
+from_side = "b"
+to = "logs"
+to_side = "l"
+kind = "diagnostic"
+via = [[510, 560]]
+
+[[connections]]
+from = "firewall"
+from_side = "b"
+to = "logs"
+to_side = "r"
+kind = "diagnostic"
+via = [[672, 560]]
+label = "Diagnostic logs"
+label_at = [590, 528]
+
+# ---------------------------------------------------------------- numbered steps
+# "at" is the circle's centre. "text" is the step's description on the diagram page.
+
+[[steps]]
+number = 1
+at = [170, 300]
+text = "Users and systems in the corporate datacenter reach Azure over the ExpressRoute circuit's private peering, through the connectivity provider."
+
+[[steps]]
+number = 2
+at = [400, 300]
+text = "The circuit connects to the ExpressRoute virtual network gateway in the hub's GatewaySubnet. Routes are exchanged with BGP."
+
+[[steps]]
+number = 3
+at = [562, 300]
+text = "A route table on the GatewaySubnet sends traffic for the spoke address ranges to Azure Firewall."
+
+[[steps]]
+number = 4
+at = [790, 420]
+text = "Azure Firewall inspects the traffic and forwards what is allowed to the spokes over virtual network peering. Spoke-to-spoke traffic also routes through the firewall. Network security groups filter traffic at each workload subnet."
+
+[[steps]]
+number = 5
+at = [780, 208]
+text = "Administrators reach the virtual machines with RDP or SSH through Azure Bastion, over private IP addresses only."
+
+[[steps]]
+number = 6
+at = [640, 560]
+text = "The gateway and the firewall send diagnostic logs and metrics to a Log Analytics workspace (Azure Monitor)."
+
+# ---------------------------------------------------------------- legend
+# kind: traffic | diagnostic | onprem | region | vnet | subnet | step
+
+[legend]
+x = 24
+y = 460
+w = 300
+title = "Legend"
+
+[[legend.items]]
+kind = "traffic"
+label = "Network traffic, one way"
+
+[[legend.items]]
+kind = "diagnostic"
+label = "Diagnostic data"
+
+[[legend.items]]
+kind = "step"
+label = "Step, described on the diagram page"
+
+[[legend.items]]
+kind = "region"
+label = "Azure region (solid blue border)"
+
+[[legend.items]]
+kind = "vnet"
+label = "Virtual network or subnet (dashed blue)"
+
+[[legend.items]]
+kind = "onprem"
+label = "On-premises network (dashed grey)"
