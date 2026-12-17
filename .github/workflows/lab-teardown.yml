@@ -1,0 +1,233 @@
+# Cloud self-host: Cloud lab (experimenter): teardown and verify-gone.
+# Manual: delete one lab resource group. Scheduled: delete every lab resource group past its expires-on tag.
+# Then verify nothing tagged or named for the lab is left. Runbook: docs/lab-runbook.md.
+name: "Cloud lab: teardown"
+run-name: "Cloud lab: teardown ${{ inputs.resource_group || 'expired labs' }}"
+
+on:
+  workflow_dispatch:
+    inputs:
+      resource_group:
+        description: "Lab resource group to delete. Empty = every lab resource group past its expires-on tag."
+        required: false
+        type: string
+        default: ""
+      verify_only:
+        description: "Skip the delete and only rerun verify for resource_group (for example after cleaning up by hand)"
+        required: false
+        type: boolean
+        default: false
+      purge_soft_deleted_key_vaults:
+        description: "Also purge soft-deleted Key Vaults carrying the lab tag (irreversible)"
+        required: false
+        type: boolean
+        default: false
+  schedule:
+    - cron: "17 6 * * *" # daily, 06:17 UTC
+
+permissions: {}
+
+concurrency:
+  group: cloud-lab
+  cancel-in-progress: false
+
+env:
+  LAB_TAG_VALUE: caf-diagrams-experimenter
+  LAB_RG_PREFIX: rg-caf-lab-
+
+jobs:
+  select:
+    name: Select lab resource groups
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    environment: lab-cleanup
+    permissions:
+      id-token: write
+    outputs:
+      targets: ${{ steps.pick.outputs.targets }}
+      keep: ${{ steps.pick.outputs.keep }}
+    steps:
+      - name: Azure login (OIDC)
+        uses: azure/login@a641126d1b8aa4d1fa005f4f92df94a3a4c4c906 # v3.1.0
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Pick targets
+        id: pick
+        env:
+          REQUESTED_RG: ${{ inputs.resource_group }}
+          VERIFY_ONLY: ${{ inputs.verify_only }}
+        run: |
+          set -euo pipefail
+          today=$(date -u +%F)
+          # Guard: only groups that carry lab=<tag value> AND whose name starts with rg-caf-lab- are ever candidates.
+          # The cleanup environment has no reviewer, so this filter (re-checked before each delete) is the control.
+          az group list --tag "lab=${LAB_TAG_VALUE}" --query "[].{name:name, expires:tags.\"expires-on\"}" -o json > tagged.json
+          jq -c --arg p "$LAB_RG_PREFIX" '[.[] | select(.name | ascii_downcase | startswith($p))]' tagged.json > groups.json
+          refused=$(jq -r --arg p "$LAB_RG_PREFIX" '[.[] | select(.name | ascii_downcase | startswith($p) | not) | .name] | join(", ")' tagged.json)
+          if [[ -n "$refused" ]]; then echo "::warning::Tagged but not named ${LAB_RG_PREFIX}*, never deleted: ${refused}"; fi
+          if [[ -n "${REQUESTED_RG:-}" && ! "${REQUESTED_RG,,}" =~ ^${LAB_RG_PREFIX}[a-z0-9-]+$ ]]; then
+            echo "::error::${REQUESTED_RG} is not named ${LAB_RG_PREFIX}*; refusing."; exit 1
+          fi
+          if [[ "${VERIFY_ONLY:-false}" == "true" ]]; then
+            [[ -n "${REQUESTED_RG:-}" ]] || { echo "::error::verify_only needs resource_group."; exit 1; }
+            targets=$(jq -cn --arg rg "$REQUESTED_RG" '[$rg]')
+          elif [[ -n "${REQUESTED_RG:-}" ]]; then
+            jq -e --arg rg "$REQUESTED_RG" 'any(.[]; .name | ascii_downcase == ($rg | ascii_downcase))' groups.json > /dev/null \
+              || { echo "::error::${REQUESTED_RG} does not exist or does not carry lab=${LAB_TAG_VALUE}; refusing to delete it."; exit 1; }
+            targets=$(jq -c --arg rg "$REQUESTED_RG" '[.[] | select(.name | ascii_downcase == ($rg | ascii_downcase)) | .name]' groups.json)
+          else
+            # Past expires-on means the date is before today (UTC). A missing or malformed tag counts as expired.
+            targets=$(jq -c --arg today "$today" '[.[] | select((.expires // "" | test("^[0-9]{4}-[0-9]{2}-[0-9]{2}$") | not) or (.expires < $today)) | .name]' groups.json)
+          fi
+          keep=$(jq -c --argjson t "$targets" '[.[].name | select(. as $n | $t | index($n) | not)]' groups.json)
+          echo "targets=${targets}" >> "$GITHUB_OUTPUT"
+          echo "keep=${keep}" >> "$GITHUB_OUTPUT"
+          {
+            echo "## Selection (${today})"
+            echo
+            echo "| Resource group | Expires on | Action |"
+            echo "|---|---|---|"
+            jq -r --argjson t "$targets" '.[] | .name as $n | "| \($n) | \(.expires // "missing") | \(if ($t | index($n)) then "delete" else "keep" end) |"' groups.json
+            if [[ "$(jq length groups.json)" == "0" ]]; then echo "| (none) | | |"; fi
+            if [[ -n "$refused" ]]; then echo; echo "Refused (tagged, but not named \`${LAB_RG_PREFIX}*\`): ${refused}"; fi
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  teardown:
+    name: Delete resource groups
+    needs: select
+    if: needs.select.outputs.targets != '[]' && inputs.verify_only != true
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    environment: lab-cleanup
+    permissions:
+      id-token: write
+    steps:
+      - name: Azure login (OIDC)
+        uses: azure/login@a641126d1b8aa4d1fa005f4f92df94a3a4c4c906 # v3.1.0
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Delete each resource group and wait
+        env:
+          TARGETS: ${{ needs.select.outputs.targets }}
+        run: |
+          set -euo pipefail
+          for rg in $(jq -r '.[]' <<<"$TARGETS"); do
+            # Guard, re-checked against Azure right before the delete: lab tag AND name prefix, or refuse.
+            tag=$(az group show --name "$rg" --query "tags.lab" -o tsv 2>/dev/null || true)
+            if [[ "$tag" != "$LAB_TAG_VALUE" || ! "${rg,,}" =~ ^${LAB_RG_PREFIX}[a-z0-9-]+$ ]]; then
+              echo "::error::Refusing to delete ${rg}: it must carry lab=${LAB_TAG_VALUE} and be named ${LAB_RG_PREFIX}* (tag found: '${tag}')."
+              exit 1
+            fi
+            echo "Deleting ${rg} (waits until Azure reports it gone)..."
+            started=$(date -u +%FT%TZ)
+            az group delete --name "$rg" --yes
+            echo "| ${rg} | ${started} | $(date -u +%FT%TZ) |" >> "$RUNNER_TEMP/deleted.md"
+          done
+          {
+            echo "## Deleted"
+            echo
+            echo "| Resource group | Started | Finished |"
+            echo "|---|---|---|"
+            cat "$RUNNER_TEMP/deleted.md"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Delete the subscription-scope deployment records
+        env:
+          TARGETS: ${{ needs.select.outputs.targets }}
+        run: |
+          set -euo pipefail
+          az deployment sub list --query "[?starts_with(name, 'caf-lab-')].name" -o json > deployments.json
+          for rg in $(jq -r '.[]' <<<"$TARGETS"); do
+            suffix=${rg#rg-caf-lab-}
+            for name in $(jq -r --arg s "$suffix" '.[] | select(test("^caf-lab-" + $s + "-[0-9]+$"))' deployments.json); do
+              echo "Deleting deployment record ${name}"
+              az deployment sub delete --name "$name"
+            done
+          done
+
+  verify:
+    name: Verify gone
+    needs: [select, teardown]
+    if: always() && needs.select.result == 'success' && needs.select.outputs.targets != '[]' && needs.teardown.result != 'failure'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    environment: lab-cleanup
+    permissions:
+      id-token: write
+    env:
+      TARGETS: ${{ needs.select.outputs.targets }}
+      KEEP: ${{ needs.select.outputs.keep }}
+      PURGE_KV: ${{ github.event_name == 'workflow_dispatch' && inputs.purge_soft_deleted_key_vaults }}
+    steps:
+      - name: Azure login (OIDC)
+        uses: azure/login@a641126d1b8aa4d1fa005f4f92df94a3a4c4c906 # v3.1.0
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Check nothing is left
+        run: |
+          set -uo pipefail
+          sub=$(az account show --query id -o tsv)
+          kql_list() { jq -r --arg q "'" 'map($q + . + $q) | if length == 0 then $q + $q else join(",") end' <<<"$1"; }
+          targets_kql=$(kql_list "$TARGETS"); keep_kql=$(kql_list "$KEEP")
+          graph() { # $1 = KQL; prints the rows as JSON
+            jq -n --arg s "$sub" --arg q "$1" '{subscriptions:[$s], query:$q, options:{resultFormat:"objectArray"}}' > "$RUNNER_TEMP/q.json"
+            az rest --method post --url "https://management.azure.com/providers/Microsoft.ResourceGraph/resources?api-version=2022-10-01" \
+              --body "@$RUNNER_TEMP/q.json" --query data -o json
+          }
+          q_tagged="Resources | where tags['lab'] =~ '${LAB_TAG_VALUE}' or resourceGroup in~ (${targets_kql}) | where resourceGroup !in~ (${keep_kql}) | project name, type, resourceGroup"
+          q_orphans="Resources | where type in~ ('microsoft.network/publicipaddresses','microsoft.compute/disks','microsoft.compute/snapshots','microsoft.network/networkinterfaces') | where tags['lab'] =~ '${LAB_TAG_VALUE}' or name contains 'caf-lab' | where resourceGroup !in~ (${keep_kql}) | project name, type, resourceGroup"
+          q_groups="ResourceContainers | where type =~ 'microsoft.resources/subscriptions/resourcegroups' | where tags['lab'] =~ '${LAB_TAG_VALUE}' or name in~ (${targets_kql}) | where name !in~ (${keep_kql}) | project name, type, resourceGroup=name"
+
+          # Resource Graph is eventually consistent after a delete: retry for up to 10 minutes before failing.
+          for attempt in $(seq 1 10); do
+            graph "$q_tagged" > tagged.json; graph "$q_orphans" > orphans.json; graph "$q_groups" > groups.json
+            if [[ "$(jq -s 'map(length) | add' tagged.json orphans.json groups.json)" == "0" ]]; then break; fi
+            echo "Resource Graph still lists lab items (attempt ${attempt}); waiting 60 s."
+            sleep 60
+          done
+
+          failures=0
+          row() { echo "| $1 | $2 | $3 |" >> "$RUNNER_TEMP/verify.md"; }
+          for rg in $(jq -r '.[]' <<<"$TARGETS"); do
+            if [[ "$(az group exists --name "$rg")" == "true" ]]; then row "Resource group ${rg} gone" FAIL "still exists"; failures=$((failures+1)); else row "Resource group ${rg} gone" PASS ""; fi
+          done
+          for f in tagged orphans groups; do
+            n=$(jq length "$f.json")
+            label=$(case $f in tagged) echo "No resource tagged or in a deleted group";; orphans) echo "No orphaned public IP, disk, snapshot or NIC";; groups) echo "No lab resource group in Resource Graph";; esac)
+            if [[ "$n" == "0" ]]; then row "$label" PASS ""; else row "$label" FAIL "$(jq -r 'map("`\(.name)` (\(.type))") | join(", ")' "$f.json")"; failures=$((failures+1)); fi
+          done
+          leftover=$(az deployment sub list --query "[?starts_with(name, 'caf-lab-')].name" -o json | jq -r --argjson t "$TARGETS" \
+            '[.[] | . as $n | select(any($t[]; sub("^rg-caf-lab-"; "") as $s | $n | test("^caf-lab-" + $s + "-[0-9]+$")))] | join(", ")')
+          if [[ -z "$leftover" ]]; then row "No subscription-scope deployment left" PASS ""; else row "No subscription-scope deployment left" FAIL "$leftover"; failures=$((failures+1)); fi
+
+          az keyvault list-deleted --resource-type vault -o json > deleted-kv.json 2>/dev/null || echo "[]" > deleted-kv.json
+          jq -c --arg v "$LAB_TAG_VALUE" '[.[] | select(.properties.tags.lab == $v) | {name, location: .properties.location}]' deleted-kv.json > lab-kv.json
+          kv_count=$(jq length lab-kv.json)
+          if [[ "$kv_count" == "0" ]]; then
+            row "Soft-deleted Key Vaults with the lab tag" "NONE" ""
+          elif [[ "$PURGE_KV" == "true" ]]; then
+            for kv in $(jq -r '.[] | "\(.name):\(.location)"' lab-kv.json); do az keyvault purge --name "${kv%%:*}" --location "${kv##*:}"; done
+            row "Soft-deleted Key Vaults with the lab tag" "PURGED" "$(jq -r 'map(.name) | join(", ")' lab-kv.json)"
+          else
+            row "Soft-deleted Key Vaults with the lab tag" "LISTED" "$(jq -r 'map(.name) | join(", ")' lab-kv.json) (rerun by hand with purge to remove)"
+          fi
+
+          {
+            echo "## Verify gone ($(date -u +%FT%TZ))"
+            echo
+            echo "| Check | Result | Detail |"
+            echo "|---|---|---|"
+            cat "$RUNNER_TEMP/verify.md"
+            echo
+            echo "Kept (not expired, still running): \`$(jq -r 'join(", ")' <<<"$KEEP")\`. Next: the Cloud lab: cost check workflow confirms zero cost on the first full day after this run."
+          } >> "$GITHUB_STEP_SUMMARY"
+          if (( failures > 0 )); then echo "::error::${failures} verify check(s) failed; see the job summary and docs/lab-runbook.md."; exit 1; fi

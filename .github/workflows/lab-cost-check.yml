@@ -1,0 +1,106 @@
+# Cloud self-host: Cloud lab (experimenter): next-day cost check.
+# Confirms the lab costs nothing once it is gone: queries Cost Management for the last 2 days and
+# fails if yesterday's cost for the lab is above 0. Cost data lags 8 to 24 hours (docs/lab-runbook.md).
+name: "Cloud lab: cost check"
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "41 13 * * *" # daily, 13:41 UTC: yesterday (UTC) ended 13 h 41 min earlier
+
+permissions: {}
+
+env:
+  LAB_TAG_VALUE: caf-diagrams-experimenter
+  LAB_RG_PREFIX: rg-caf-lab-
+
+jobs:
+  cost:
+    name: Yesterday's lab cost is zero
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    environment: lab-cleanup
+    permissions:
+      id-token: write
+    steps:
+      - name: Azure login (OIDC)
+        uses: azure/login@a641126d1b8aa4d1fa005f4f92df94a3a4c4c906 # v3.1.0
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Skip while a lab exists or yesterday was a teardown day
+        id: gate
+        run: |
+          set -euo pipefail
+          yesterday=$(date -u -d yesterday +%F)
+          live=$(az group list --tag "lab=${LAB_TAG_VALUE}" --query "[].name" -o tsv | paste -sd, -)
+          # Latest delete of a lab resource group in the activity log over the last 3 days.
+          last_delete=$(az monitor activity-log list --offset 3d --max-events 5000 \
+            --query "[?operationName.value=='Microsoft.Resources/subscriptions/resourceGroups/delete' && status.value=='Succeeded' && starts_with(resourceGroupName, '${LAB_RG_PREFIX}')].eventTimestamp" \
+            -o tsv | sort | tail -n 1)
+          skip=""
+          if [[ -n "$live" ]]; then
+            skip="a lab is running (${live}); nothing to confirm yet"
+          elif [[ -n "$last_delete" && "${last_delete:0:10}" > "$(date -u -d '2 days ago' +%F)" ]]; then
+            skip="the last teardown (${last_delete}) is on or after ${yesterday}, so yesterday was not a full day without the lab"
+          fi
+          echo "skip=${skip}" >> "$GITHUB_OUTPUT"
+          if [[ -n "$skip" ]]; then
+            echo "::notice::Cost check skipped: ${skip}."
+            echo "Cost check **skipped**: ${skip}." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Query Cost Management (last 2 days)
+        if: steps.gate.outputs.skip == ''
+        run: |
+          set -euo pipefail
+          sub=$(az account show --query id -o tsv)
+          from=$(date -u -d '2 days ago' +%F); to=$(date -u -d yesterday +%F); yday=$(date -u -d yesterday +%Y%m%d)
+          url="https://management.azure.com/subscriptions/${sub}/providers/Microsoft.CostManagement/query?api-version=2023-11-01"
+          body() { # $1 = filter JSON or null
+            jq -n --arg from "${from}T00:00:00Z" --arg to "${to}T23:59:59Z" --argjson filter "$1" '{
+              type:"ActualCost", timeframe:"Custom", timePeriod:{from:$from, to:$to},
+              dataset:{granularity:"Daily", aggregation:{totalCost:{name:"Cost", function:"Sum"}},
+                       grouping:[{type:"Dimension", name:"ResourceGroupName"}]}
+              } | if $filter == null then . else .dataset.filter = $filter end' > "$RUNNER_TEMP/cost.json"
+          }
+          query() { # retries on throttling; prints the response JSON
+            for attempt in 1 2 3 4 5; do
+              if az rest --method post --url "$url" --body "@$RUNNER_TEMP/cost.json" -o json; then return 0; fi
+              sleep $((attempt * 20))
+            done
+            return 1
+          }
+          # Rows to {date, rg, cost, currency} using the column names, whatever their order.
+          rows='(.properties.columns | map(.name)) as $c | .properties.rows[] | {
+            date: (.[$c | index("UsageDate")] | tostring), rg: (.[$c | index("ResourceGroupName")] // ""),
+            cost: .[$c | index("Cost")], currency: .[$c | index("Currency")]}'
+
+          # 1) Cost of anything carrying the lab tag, anywhere in the subscription.
+          body "{\"tags\":{\"name\":\"lab\",\"operator\":\"In\",\"values\":[\"${LAB_TAG_VALUE}\"]}}"
+          query | jq -c "[${rows}]" > tagged.json
+          # 2) Cost of anything in a resource group named for the lab (catches untagged items such as the OS disk).
+          body null
+          query | jq -c --arg p "$LAB_RG_PREFIX" "[${rows} | select(.rg | ascii_downcase | startswith(\$p))]" > named.json
+
+          sum() { jq -r --arg d "$2" '[.[] | select(.date == $d) | .cost] | add // 0' "$1"; }
+          t_y=$(sum tagged.json "$yday"); n_y=$(sum named.json "$yday")
+          t_p=$(sum tagged.json "$(date -u -d '2 days ago' +%Y%m%d)"); n_p=$(sum named.json "$(date -u -d '2 days ago' +%Y%m%d)")
+          currency=$(jq -rs 'add | map(.currency) | first // "billing currency"' tagged.json named.json)
+          {
+            echo "## Cost Management, ${from} to ${to} (${currency})"
+            echo
+            echo "| Scope | ${from} | ${to} (yesterday) |"
+            echo "|---|---|---|"
+            echo "| Tagged lab=${LAB_TAG_VALUE} | ${t_p} | ${t_y} |"
+            echo "| Resource groups ${LAB_RG_PREFIX}* | ${n_p} | ${n_y} |"
+            echo
+            echo "Queried $(date -u +%FT%TZ). Cost data lags 8 to 24 hours; a green result is confirmed by the next day's run."
+          } >> "$GITHUB_STEP_SUMMARY"
+          if awk -v a="$t_y" -v b="$n_y" 'BEGIN{ exit !(a > 0 || b > 0) }'; then
+            echo "::error::The lab still cost money yesterday (${to}): tagged ${t_y}, named ${n_y}. See docs/lab-runbook.md, 'If verify or the cost check fails'."
+            exit 1
+          fi
+          echo "Yesterday's lab cost is zero."

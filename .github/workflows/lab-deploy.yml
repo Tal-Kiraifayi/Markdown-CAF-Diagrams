@@ -1,0 +1,204 @@
+# Cloud self-host: Cloud lab (experimenter): deploy.
+# What-if, deploy, smoke-check the game port, and summarise the resources and their cost per day.
+# Runbook: docs/lab-runbook.md. Authenticates with OIDC workload identity federation; no stored secret.
+name: "Cloud lab: deploy"
+run-name: "Cloud lab: deploy ${{ inputs.resource_group }} (expires in ${{ inputs.days_to_live }} days)"
+
+on:
+  workflow_dispatch:
+    inputs:
+      owner:
+        description: "Owner tag: a handle or team alias, not a personal e-mail"
+        required: true
+        type: string
+      days_to_live:
+        description: "Days until the scheduled teardown removes the lab (sets the expires-on tag)"
+        required: true
+        type: number
+        default: 3
+      resource_group:
+        description: "Resource group name (keep the rg-caf-lab- prefix, at most 40 characters)"
+        required: true
+        type: string
+        default: rg-caf-lab-experimenter
+      location:
+        description: "Azure region"
+        required: true
+        type: string
+        default: eastus
+      vm_size:
+        description: "Burstable B-series size"
+        required: true
+        type: choice
+        options:
+          - Standard_B2s
+          - Standard_B2ls_v2
+          - Standard_B2als_v2
+          - Standard_B2s_v2
+        default: Standard_B2s
+      ssh_source_cidr:
+        description: "The one CIDR allowed to reach SSH, for example 203.0.113.10/32"
+        required: true
+        type: string
+      paper_version:
+        description: "Paper (Minecraft) version, pinned"
+        required: true
+        type: string
+        default: "26.3"
+      paper_build:
+        description: "Paper build number, pinned"
+        required: true
+        type: string
+        default: "277"
+      accept_minecraft_eula:
+        description: "I accept the Minecraft EULA (https://aka.ms/MinecraftEULA). Paper does not start without it."
+        required: true
+        type: boolean
+        default: false
+
+permissions: {}
+
+concurrency:
+  group: cloud-lab
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: What-if, deploy and smoke check
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    environment: lab
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      LAB_RG: ${{ inputs.resource_group }}
+      LAB_LOCATION: ${{ inputs.location }}
+      LAB_OWNER: ${{ inputs.owner }}
+      LAB_DAYS: ${{ inputs.days_to_live }}
+      LAB_VM_SIZE: ${{ inputs.vm_size }}
+      LAB_SSH_CIDR: ${{ inputs.ssh_source_cidr }}
+      LAB_PAPER_VERSION: ${{ inputs.paper_version }}
+      LAB_PAPER_BUILD: ${{ inputs.paper_build }}
+      LAB_EULA: ${{ inputs.accept_minecraft_eula }}
+      LAB_SSH_PUBLIC_KEY: ${{ vars.LAB_SSH_PUBLIC_KEY }}
+      LAB_BUDGET_EMAIL: ${{ secrets.LAB_BUDGET_EMAIL }}
+      LAB_BUDGET_AMOUNT: ${{ vars.LAB_BUDGET_AMOUNT || '10' }}
+    steps:
+      - name: Check inputs
+        run: |
+          set -euo pipefail
+          [[ "$LAB_RG" =~ ^rg-caf-lab-[A-Za-z0-9-]{1,29}$ ]] || { echo "::error::resource_group must start with rg-caf-lab- and be at most 40 characters"; exit 1; }
+          [[ "$LAB_DAYS" =~ ^[0-9]+$ ]] && (( LAB_DAYS >= 1 && LAB_DAYS <= 14 )) || { echo "::error::days_to_live must be 1 to 14"; exit 1; }
+          [[ "$LAB_SSH_CIDR" =~ ^[0-9]{1,3}(\.[0-9]{1,3}){3}/[0-9]{1,2}$ ]] || { echo "::error::ssh_source_cidr must be an IPv4 CIDR"; exit 1; }
+          [[ "$LAB_SSH_CIDR" != "0.0.0.0/0" ]] || { echo "::error::SSH open to the internet is not allowed"; exit 1; }
+          [[ -n "$LAB_SSH_PUBLIC_KEY" ]] || { echo "::error::repository or environment variable LAB_SSH_PUBLIC_KEY is not set"; exit 1; }
+          [[ -n "$LAB_BUDGET_EMAIL" ]] || { echo "::error::repository secret LAB_BUDGET_EMAIL is not set"; exit 1; }
+          [[ "$LAB_EULA" == "true" ]] || echo "::warning::Minecraft EULA not accepted: the VM deploys but Paper will not start, so the smoke check will fail."
+          echo "LAB_EXPIRES_ON=$(date -u -d "+${LAB_DAYS} days" +%F)" >> "$GITHUB_ENV"
+          echo "LAB_DEPLOYMENT=caf-lab-${LAB_RG#rg-caf-lab-}-${GITHUB_RUN_ID}" >> "$GITHUB_ENV"
+
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Azure login (OIDC)
+        uses: azure/login@a641126d1b8aa4d1fa005f4f92df94a3a4c4c906 # v3.1.0
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Write deployment parameters
+        run: |
+          set -euo pipefail
+          jq -n \
+            --arg location "$LAB_LOCATION" --arg rg "$LAB_RG" --arg owner "$LAB_OWNER" \
+            --arg expires "$LAB_EXPIRES_ON" --arg size "$LAB_VM_SIZE" --arg key "$LAB_SSH_PUBLIC_KEY" \
+            --arg cidr "$LAB_SSH_CIDR" --arg pv "$LAB_PAPER_VERSION" --argjson pb "$LAB_PAPER_BUILD" \
+            --argjson eula "$LAB_EULA" --argjson budget "$LAB_BUDGET_AMOUNT" --arg email "$LAB_BUDGET_EMAIL" \
+            '{"$schema":"https://schema.management.azure.com/schemas/2019-04-01/deploymentParameters.json#","contentVersion":"1.0.0.0",
+              parameters:{location:{value:$location},resourceGroupName:{value:$rg},owner:{value:$owner},
+              expiresOn:{value:$expires},vmSize:{value:$size},sshPublicKey:{value:$key},sshSourceCidr:{value:$cidr},
+              paperVersion:{value:$pv},paperBuild:{value:$pb},acceptMinecraftEula:{value:$eula},
+              budgetAmount:{value:$budget},budgetEmail:{value:$email}}}' > "$RUNNER_TEMP/lab.parameters.json"
+
+      - name: What-if
+        run: |
+          set -euo pipefail
+          az deployment sub what-if \
+            --name "$LAB_DEPLOYMENT" --location "$LAB_LOCATION" \
+            --template-file infra/lab/main.bicep \
+            --parameters "@$RUNNER_TEMP/lab.parameters.json" \
+            --result-format FullResourcePayloads --no-pretty-print > "$RUNNER_TEMP/whatif.json"
+          {
+            echo "## What-if"
+            echo
+            echo "| Change | Resource |"
+            echo "|---|---|"
+            jq -r '.changes[] | "| \(.changeType) | `\(.resourceId | split("/providers/") | last)` |"' "$RUNNER_TEMP/whatif.json"
+            echo
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Deploy
+        run: |
+          set -euo pipefail
+          az deployment sub create \
+            --name "$LAB_DEPLOYMENT" --location "$LAB_LOCATION" \
+            --template-file infra/lab/main.bicep \
+            --parameters "@$RUNNER_TEMP/lab.parameters.json" \
+            --query properties.outputs -o json > "$RUNNER_TEMP/outputs.json"
+          echo "LAB_IP=$(jq -r .publicIpAddress.value "$RUNNER_TEMP/outputs.json")" >> "$GITHUB_ENV"
+
+      - name: Smoke check (TCP 25565 answers)
+        run: |
+          set -euo pipefail
+          # Cloud-init installs Java, downloads Paper and generates the world: allow up to 15 minutes.
+          for attempt in $(seq 1 60); do
+            if timeout 5 bash -c "</dev/tcp/${LAB_IP}/25565" 2>/dev/null; then
+              echo "TCP 25565 on ${LAB_IP} answered on attempt ${attempt}."
+              echo "Smoke check: **TCP 25565 answered** on \`${LAB_IP}\` (attempt ${attempt}, $(date -u +%FT%TZ))." >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+            sleep 15
+          done
+          echo "::error::TCP 25565 on ${LAB_IP} did not answer within 15 minutes. Check boot diagnostics and /var/log/cloud-init-output.log."
+          exit 1
+
+      - name: Summary (resources and cost per day)
+        if: always()
+        run: |
+          set -uo pipefail
+          price() { # $1 = OData filter; prints the first matching retail unit price in USD, or empty
+            curl -fsS -G "https://prices.azure.com/api/retail/prices" --data-urlencode "\$filter=$1" \
+              | jq -r "${2:-.Items[0].retailPrice} // empty" 2>/dev/null
+          }
+          vm_hour=$(price "serviceName eq 'Virtual Machines' and armRegionName eq '${LAB_LOCATION}' and armSkuName eq '${LAB_VM_SIZE}' and priceType eq 'Consumption'" \
+            '[.Items[] | select((.productName | test("Windows")) | not) | select((.skuName | test("Spot|Low Priority")) | not)][0].retailPrice')
+          ip_hour=$(price "serviceName eq 'Virtual Network' and armRegionName eq '${LAB_LOCATION}' and meterName eq 'Static IPv4 Public IP' and priceType eq 'Consumption'" \
+            '[.Items[] | select(.skuName == "Standard")][0].retailPrice')
+          disk_month=$(price "serviceName eq 'Storage' and armRegionName eq '${LAB_LOCATION}' and skuName eq 'E4 LRS' and meterName eq 'E4 LRS Disk' and priceType eq 'Consumption'")
+          day() { [[ -n "$1" ]] && awk -v p="$1" -v m="$2" 'BEGIN{printf "%.2f", p*m}' || echo "n/a"; }
+          vm_day=$(day "$vm_hour" 24); ip_day=$(day "$ip_hour" 24); disk_day=$(day "$disk_month" "$(awk 'BEGIN{print 1/30}')")
+          total=$(awk -v a="$vm_day" -v b="$ip_day" -v c="$disk_day" 'BEGIN{ if (a=="n/a"||b=="n/a"||c=="n/a") print "n/a"; else printf "%.2f", a+b+c }')
+          {
+            echo "## Resources in \`${LAB_RG}\`"
+            echo
+            echo "| Name | Type | Location |"
+            echo "|---|---|---|"
+            az resource list -g "$LAB_RG" --query "[].[name,type,location]" -o tsv 2>/dev/null | awk -F'\t' '{printf "| %s | %s | %s |\n",$1,$2,$3}'
+            echo
+            echo "Tags: \`lab=caf-diagrams-experimenter\`, \`owner=${LAB_OWNER}\`, \`expires-on=${LAB_EXPIRES_ON}\`. Deployment: \`${LAB_DEPLOYMENT}\`."
+            echo
+            echo "## Cost per day estimate (retail list price, USD, ${LAB_LOCATION})"
+            echo
+            echo "| Item | Per day |"
+            echo "|---|---|"
+            echo "| VM ${LAB_VM_SIZE}, Linux, running 24 h | ${vm_day} |"
+            echo "| Standard static public IPv4 | ${ip_day} |"
+            echo "| Standard SSD E4 OS disk (30 GiB) | ${disk_day} |"
+            echo "| **Total, running 24 h** | **${total}** |"
+            echo
+            echo "Estimate from the Azure Retail Prices API at run time; credits, offers and currency change the real figure. The auto-shutdown stops VM compute charges while deallocated; the IP and disk bill until teardown. Bandwidth out is extra."
+          } >> "$GITHUB_STEP_SUMMARY"
