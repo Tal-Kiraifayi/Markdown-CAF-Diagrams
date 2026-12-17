@@ -3,6 +3,7 @@
 CAF-style Azure architecture diagrams as Markdown pages and SVG images, viewed on GitHub. Microsoft's official icons are embedded byte-for-byte, never re-compressed.
 
 - [How the diagrams are made](docs/approach.md)
+- [Icon conversion inventory](docs/icon-conversion.md)
 
 ## Diagrams
 
