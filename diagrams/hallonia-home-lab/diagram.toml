@@ -1,0 +1,534 @@
+# Project Hallonia drawn as a self-hosted home lab, in the style of a CAF landing zone diagram.
+# Built by tools/build_diagram.py into diagram.svg. Coordinates are SVG user units (px), origin top-left.
+# Nodes are placed by the centre of their icon. Connections run from one node's side to another's,
+# through optional waypoints ("via"); "start" and "end" replace the anchor points where a line
+# starts or stops at a container edge or beside another line.
+# Public repository: generic names only. No people, hostnames, addresses, ports, world or server names.
+
+[diagram]
+title = "Project Hallonia as a self-hosted home lab"
+version = "0.1 (prototype)"
+date = "2026-12-16"
+width = 1810
+height = 1024
+description = "A home lab holds one Windows 11 host. On it, Claude Code sessions (orchestrator, decision desk, TPM and builders, each in its own git worktree) build the project, the Codex app reviews, and Paper and NeoForge test servers run copies of a played world for a game client and for players on the home network. The sessions call the Anthropic API. Builders push branches to a public GitHub repository, where Actions CI runs the checks, a review bot and Codex review the pull request, and branch protection gates the merge to main. The Paper test server is redeployed from main. In Azure, a sandbox resource group holds a Key Vault with owner-only data access; the owner signs in with Entra ID to read secrets. Agents never see secret values."
+
+[icons]
+building = "icons/m365/Building.svg"
+tower = "icons/m365/Desktop Tower.svg"
+owner = "icons/m365/Person Desktop.svg"
+console = "icons/azure-v25/10796-icon-service-Dev-Console.svg"
+codex = "icons/m365/Window Dev Edit.svg"
+host = "icons/azure-v25/10347-icon-service-Hosts.svg"
+window = "icons/m365/Window.svg"
+users = "icons/azure-v25/10230-icon-service-Users.svg"
+globe = "icons/m365/Globe.svg"
+bot = "icons/m365/Bot.svg"
+code = "icons/m365/Code.svg"
+merge = "icons/m365/Merge.svg"
+builds = "icons/azure-v25/10785-icon-service-Builds.svg"
+comments = "icons/m365/Comment Multiple.svg"
+lockshield = "icons/m365/Lock Shield.svg"
+branch = "icons/azure-v25/10782-icon-service-Branch.svg"
+subscription = "icons/azure-v25/10002-icon-service-Subscriptions.svg"
+resourcegroup = "icons/azure-v25/10007-icon-service-Resource-Groups.svg"
+keyvault = "icons/azure-v25/10245-icon-service-Key-Vaults.svg"
+entra = "icons/entra/Microsoft Entra ID color icon.svg"
+
+# ---------------------------------------------------------------- containers
+# kind: onprem | internet | service | group | region | subscription | resource_group (and vnet, subnet).
+# Drawn in this order, so outer boxes come first.
+
+[[containers]]
+id = "homelab"
+kind = "onprem"
+label = "Home lab (on-premises)"
+label_pos = "icon-right"
+icon = "building"
+icon_corner = "tl"
+x = 24
+y = 84
+w = 816
+h = 900
+
+[[containers]]
+id = "host"
+kind = "service"
+label = "Windows 11 host (the owner's desktop)"
+label_pos = "icon-right"
+icon = "tower"
+icon_corner = "tl"
+x = 164
+y = 124
+w = 660
+h = 620
+
+[[containers]]
+id = "sessions"
+kind = "group"
+label = "Claude Code sessions (each in its own git worktree)"
+label_pos = "top-left"
+x = 184
+y = 164
+w = 620
+h = 176
+
+[[containers]]
+id = "testservers"
+kind = "group"
+label = "Test servers (each runs a copy of a played world)"
+label_pos = "top-left"
+x = 184
+y = 365
+w = 386
+h = 180
+
+[[containers]]
+id = "codexapp"
+kind = "group"
+label = "Codex app"
+label_pos = "top-left"
+x = 590
+y = 365
+w = 214
+h = 180
+
+[[containers]]
+id = "gameclient"
+kind = "group"
+label = "Game client"
+label_pos = "top-left"
+x = 590
+y = 575
+w = 214
+h = 150
+
+[[containers]]
+id = "homenetwork"
+kind = "group"
+label = "Home network"
+label_pos = "top-left"
+x = 184
+y = 790
+w = 620
+h = 170
+
+[[containers]]
+id = "internet"
+kind = "internet"
+label = "Internet and SaaS"
+label_pos = "icon-right"
+icon = "globe"
+icon_corner = "tl"
+x = 880
+y = 84
+w = 596
+h = 606
+
+[[containers]]
+id = "github"
+kind = "service"
+label = "GitHub repository (public)"
+label_pos = "top-center"
+icon = "code"
+icon_corner = "tr"
+x = 900
+y = 300
+w = 556
+h = 370
+
+[[containers]]
+id = "azure"
+kind = "region"
+label = "Microsoft Azure (Entra tenant)"
+label_pos = "top-left"
+x = 880
+y = 710
+w = 596
+h = 274
+
+[[containers]]
+id = "subscription"
+kind = "subscription"
+label = "Azure subscription"
+label_pos = "icon-right"
+icon = "subscription"
+icon_corner = "tl"
+x = 1060
+y = 750
+w = 400
+h = 220
+
+[[containers]]
+id = "sandboxrg"
+kind = "resource_group"
+label = "Sandbox resource group"
+label_pos = "icon-right"
+icon = "resourcegroup"
+icon_corner = "tl"
+x = 1080
+y = 796
+w = 360
+h = 160
+
+# ---------------------------------------------------------------- nodes
+
+[[nodes]]
+id = "owner"
+icon = "owner"
+label = "Owner"
+x = 92
+y = 270
+
+[[nodes]]
+id = "desk"
+icon = "console"
+label = "Decision\ndesk"
+x = 270
+y = 270
+
+[[nodes]]
+id = "orchestrator"
+icon = "console"
+label = "Orchestrator"
+x = 400
+y = 270
+
+[[nodes]]
+id = "tpm"
+icon = "console"
+label = "TPM"
+x = 530
+y = 270
+
+[[nodes]]
+id = "builders"
+icon = "console"
+label = "Builders"
+x = 680
+y = 270
+
+[[nodes]]
+id = "neoforge"
+icon = "host"
+label = "NeoForge server"
+x = 330
+y = 450
+
+[[nodes]]
+id = "paper"
+icon = "host"
+label = "Paper server"
+x = 500
+y = 450
+
+[[nodes]]
+id = "codex"
+icon = "codex"
+label = "Codex\n(second reviewer)"
+x = 697
+y = 480
+
+[[nodes]]
+id = "client"
+icon = "window"
+label = "Client for\nmanual tests"
+x = 697
+y = 650
+
+[[nodes]]
+id = "players_server"
+icon = "users"
+label = "Players: server tier\n(works with unmodded clients)"
+x = 300
+y = 870
+
+[[nodes]]
+id = "players_client"
+icon = "users"
+label = "Players: client tier\n(needs the mod)"
+x = 600
+y = 870
+
+[[nodes]]
+id = "api"
+icon = "bot"
+label = "Anthropic API\n(Claude models)"
+x = 1010
+y = 190
+
+[[nodes]]
+id = "pr"
+icon = "merge"
+label = "Pull request"
+x = 1010
+y = 470
+
+[[nodes]]
+id = "reviewbot"
+icon = "comments"
+label = "Review bot"
+x = 1170
+y = 370
+
+[[nodes]]
+id = "ci"
+icon = "builds"
+label = "Actions CI\nbuild and unit tests,\nNeoForge build, secret scan"
+x = 1340
+y = 370
+
+[[nodes]]
+id = "main"
+icon = "branch"
+label = "main branch"
+x = 1010
+y = 600
+
+[[nodes]]
+id = "protection"
+icon = "lockshield"
+label = "Branch protection\ngates the merge"
+x = 1140
+y = 540
+
+[[nodes]]
+id = "entra"
+icon = "entra"
+label = "Entra ID\n(sign-in)"
+x = 970
+y = 860
+
+[[nodes]]
+id = "keyvault"
+icon = "keyvault"
+label = "Key Vault\n(owner-only data access)"
+x = 1170
+y = 870
+
+# ---------------------------------------------------------------- connections
+# kind: flow (solid) | api (dashed) | traffic (dotted) | diagnostic (grey dotted). One way: arrowhead at the target.
+
+[[connections]]
+from = "owner"
+from_side = "r"
+to = "desk"
+to_side = "l"
+kind = "flow"
+label = "Direction"
+label_at = [140, 296]
+
+[[connections]]
+from = "owner"
+from_side = "t"
+to = "orchestrator"
+to_side = "t"
+kind = "flow"
+via = [[92, 205], [400, 205]]
+
+[[connections]]
+from = "builders"
+start = [806, 190]
+to = "api"
+to_side = "l"
+kind = "api"
+label = "Model calls"
+label_at = [920, 182]
+
+[[connections]]
+from = "builders"
+from_side = "r"
+to = "pr"
+kind = "flow"
+via = [[950, 270], [950, 462]]
+end = [984, 462]
+label = "Push branch,\nopen pull request"
+label_at = [772, 246]
+
+[[connections]]
+from = "pr"
+from_side = "r"
+to = "ci"
+to_side = "b"
+kind = "flow"
+via = [[1340, 470]]
+label = "Checks"
+label_at = [1290, 462]
+
+[[connections]]
+from = "reviewbot"
+from_side = "l"
+to = "pr"
+to_side = "t"
+kind = "flow"
+via = [[1010, 370]]
+
+[[connections]]
+from = "codex"
+from_side = "r"
+to = "pr"
+kind = "flow"
+end = [984, 480]
+label = "Review"
+label_at = [800, 472]
+
+[[connections]]
+from = "pr"
+from_side = "b"
+to = "main"
+to_side = "t"
+kind = "flow"
+label = "Merge"
+label_at = [1040, 548]
+
+[[connections]]
+from = "main"
+from_side = "l"
+to = "paper"
+to_side = "b"
+kind = "flow"
+via = [[860, 600], [860, 762], [500, 762]]
+label = "Redeploy from main"
+label_at = [690, 778]
+
+[[connections]]
+from = "client"
+from_side = "l"
+to = "neoforge"
+kind = "flow"
+via = [[550, 650]]
+end = [550, 547]
+
+[[connections]]
+from = "players_server"
+from_side = "t"
+to = "neoforge"
+kind = "flow"
+end = [300, 547]
+
+[[connections]]
+from = "players_client"
+from_side = "t"
+to = "neoforge"
+kind = "flow"
+via = [[600, 812], [420, 812]]
+end = [420, 547]
+
+[[connections]]
+from = "owner"
+from_side = "b"
+to = "keyvault"
+to_side = "b"
+kind = "traffic"
+via = [[92, 1004], [1170, 1004]]
+label = "Owner signs in with Entra ID and reads secrets"
+label_at = [640, 1000]
+
+# ---------------------------------------------------------------- notes
+
+[[notes]]
+x = 1270
+y = 846
+w = 160
+text = "Agents never see\nsecret values. The owner\nretrieves them."
+
+# ---------------------------------------------------------------- numbered steps
+
+[[steps]]
+number = 1
+at = [140, 270]
+text = "The owner gives direction to the decision desk and the orchestrator."
+
+[[steps]]
+number = 1
+at = [245, 205]
+
+[[steps]]
+number = 2
+at = [860, 270]
+text = "Builders work in their own git worktrees and push branches to the GitHub repository, opening a pull request."
+
+[[steps]]
+number = 3
+at = [1200, 470]
+text = "Actions CI runs the checks on the pull request: build and unit tests, the NeoForge build and a secret scan."
+
+[[steps]]
+number = 4
+at = [1090, 370]
+text = "The review bot and Codex, the second reviewer, review the pull request."
+
+[[steps]]
+number = 4
+at = [860, 480]
+
+[[steps]]
+number = 5
+at = [1010, 548]
+text = "Branch protection gates the merge to main: the checks must be green and the owner or the decision desk must give the go."
+
+[[steps]]
+number = 6
+at = [860, 700]
+text = "The Paper test server is redeployed from main."
+
+[[steps]]
+number = 7
+at = [300, 700]
+text = "Players on the home network connect to the test servers. The server tier works with unmodded clients; the client tier needs the mod."
+
+[[steps]]
+number = 7
+at = [420, 700]
+
+# ---------------------------------------------------------------- legend
+
+[legend]
+x = 1500
+y = 84
+w = 290
+title = "Legend"
+
+[[legend.items]]
+kind = "flow"
+label = "Work flow, one way"
+
+[[legend.items]]
+kind = "api"
+label = "Model API calls"
+
+[[legend.items]]
+kind = "traffic"
+label = "Secret retrieval, owner only"
+
+[[legend.items]]
+kind = "step"
+label = "Step, described on the page"
+
+[[legend.items]]
+kind = "onprem"
+label = "Home lab (dashed grey)"
+
+[[legend.items]]
+kind = "internet"
+label = "Internet and SaaS (long dashes)"
+
+[[legend.items]]
+kind = "service"
+label = "Host or hosted service (solid grey)"
+
+[[legend.items]]
+kind = "group"
+label = "Group of related parts (grey fill)"
+
+[[legend.items]]
+kind = "region"
+label = "Azure tenant (solid blue)"
+
+[[legend.items]]
+kind = "subscription"
+label = "Azure subscription (thin blue)"
+
+[[legend.items]]
+kind = "resource_group"
+label = "Resource group (dashed blue)"

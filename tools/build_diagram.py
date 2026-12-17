@@ -8,6 +8,8 @@ not compression), so each icon stays byte-identical and isolated from the others
 The look follows Microsoft Learn's Azure Architecture Center diagrams (measured from the
 hub-spoke reference diagram): Segoe UI text, dashed blue virtual network boxes, a solid blue
 boundary, dotted black flow arrows and grey dotted diagnostic arrows.
+Kinds added later for non-network diagrams (service, internet, group, subscription,
+resource_group boxes; solid flow and dashed api lines; boxed notes) are not measured from Learn.
 """
 
 from __future__ import annotations
@@ -35,6 +37,37 @@ STYLE = {
     "step_fill": "#000000",
     "step_text": "#FFFFFF",
     "legend_stroke": "#C8C6C4",
+    # Added for the home lab diagram (not measured from a Learn diagram).
+    "service_stroke": "#7F7F7F",      # solid 1px: a host machine or a hosted service
+    "internet_stroke": "#7F7F7F",     # long dashes 8,4: the internet / SaaS boundary
+    "group_fill": "#F3F2F1",          # grey fill, no border: a group of related parts
+    "subscription_stroke": "#4672C4", # solid 1px blue: an Azure subscription
+    "rg_stroke": "#4672C4",           # dashed 6,3 blue: a resource group
+    "flow_stroke": "#000000",         # solid 1.25px: a work flow
+    "api_stroke": "#000000",          # dashed 6,4: calls to an API
+}
+
+# Border attributes and fill for each container kind, shared by containers and the legend.
+CONTAINER_STYLES = {
+    "region": (f'stroke="{STYLE["region_stroke"]}" stroke-width="1.5"', "#FFFFFF"),
+    "onprem": (f'stroke="{STYLE["onprem_stroke"]}" stroke-width="1" stroke-dasharray="3 3"', "#FFFFFF"),
+    "vnet": (f'stroke="{STYLE["vnet_stroke"]}" stroke-width="1" stroke-dasharray="3 3"', "#FFFFFF"),
+    "subnet": (f'stroke="{STYLE["vnet_stroke"]}" stroke-width="1" stroke-dasharray="3 3"', "#FFFFFF"),
+    "service": (f'stroke="{STYLE["service_stroke"]}" stroke-width="1"', "#FFFFFF"),
+    "internet": (f'stroke="{STYLE["internet_stroke"]}" stroke-width="1" stroke-dasharray="8 4"', "#FFFFFF"),
+    "group": ('stroke="none"', STYLE["group_fill"]),
+    "subscription": (f'stroke="{STYLE["subscription_stroke"]}" stroke-width="1"', "#FFFFFF"),
+    "resource_group": (f'stroke="{STYLE["rg_stroke"]}" stroke-width="1" stroke-dasharray="6 3"', "#FFFFFF"),
+}
+
+# Line attributes for each connection kind, shared by connections and the legend.
+LINE_STYLES = {
+    "traffic": (f'stroke="{STYLE["traffic_stroke"]}" stroke-width="1.5" stroke-dasharray="0 4.5" '
+                f'stroke-linecap="round" marker-end="url(#arrow-traffic)"'),
+    "diagnostic": (f'stroke="{STYLE["diagnostic_stroke"]}" stroke-width="1.25" stroke-dasharray="0 3.5" '
+                   f'stroke-linecap="round" marker-end="url(#arrow-diagnostic)"'),
+    "flow": f'stroke="{STYLE["flow_stroke"]}" stroke-width="1.25" marker-end="url(#arrow-traffic)"',
+    "api": f'stroke="{STYLE["api_stroke"]}" stroke-width="1.25" stroke-dasharray="6 4" marker-end="url(#arrow-traffic)"',
 }
 
 ICON_SIZE = 40
@@ -85,15 +118,10 @@ class Builder:
     def container(self, c: dict) -> None:
         x, y, w, h = c["x"], c["y"], c["w"], c["h"]
         kind = c["kind"]
-        if kind == "region":
-            stroke = f'stroke="{STYLE["region_stroke"]}" stroke-width="1.5"'
-        elif kind == "onprem":
-            stroke = f'stroke="{STYLE["onprem_stroke"]}" stroke-width="1" stroke-dasharray="3 3"'
-        elif kind in ("vnet", "subnet"):
-            stroke = f'stroke="{STYLE["vnet_stroke"]}" stroke-width="1" stroke-dasharray="3 3"'
-        else:
+        if kind not in CONTAINER_STYLES:
             raise ValueError(f"unknown container kind {kind!r} in {c['id']}")
-        self.parts.append(f'<rect x="{x:g}" y="{y:g}" width="{w:g}" height="{h:g}" fill="#FFFFFF" {stroke}/>')
+        stroke, fill = CONTAINER_STYLES[kind]
+        self.parts.append(f'<rect x="{x:g}" y="{y:g}" width="{w:g}" height="{h:g}" fill="{fill}" {stroke}/>')
 
         corner_xy = None
         if "icon" in c:
@@ -145,21 +173,19 @@ class Builder:
 
     # ------------------------------------------------------------------ connections
     def connection(self, c: dict) -> None:
-        start = self.anchor(c["from"], c.get("from_side", "r"))
+        if "start" in c:
+            start = tuple(c["start"])
+        else:
+            start = self.anchor(c["from"], c.get("from_side", "r"))
         if "end" in c:
             end = tuple(c["end"])
         else:
             end = self.anchor(c["to"], c.get("to_side", "l"))
         points = [start, *[tuple(p) for p in c.get("via", [])], end]
         kind = c["kind"]
-        if kind == "traffic":
-            style = (f'stroke="{STYLE["traffic_stroke"]}" stroke-width="1.5" stroke-dasharray="0 4.5" '
-                     f'stroke-linecap="round" marker-end="url(#arrow-traffic)"')
-        elif kind == "diagnostic":
-            style = (f'stroke="{STYLE["diagnostic_stroke"]}" stroke-width="1.25" stroke-dasharray="0 3.5" '
-                     f'stroke-linecap="round" marker-end="url(#arrow-diagnostic)"')
-        else:
+        if kind not in LINE_STYLES:
             raise ValueError(f"unknown connection kind {kind!r}")
+        style = LINE_STYLES[kind]
         pts = " ".join(f"{px:g},{py:g}" for px, py in points)
         self.parts.append(f'<polyline points="{pts}" fill="none" stroke-linejoin="round" {style}/>')
         if "label" in c:
@@ -172,6 +198,15 @@ class Builder:
         block = text_block(x, y, lines, ANNOTATION_SIZE, STYLE["text_muted"])
         # A white halo keeps the text readable where it sits on a line or border.
         return block.replace("<text ", '<text stroke="#FFFFFF" stroke-width="4" stroke-linejoin="round" paint-order="stroke" ', 1)
+
+    # ------------------------------------------------------------------ notes
+    def note(self, nt: dict) -> None:
+        lines = nt["text"].split("\n")
+        x, y, w = nt["x"], nt["y"], nt["w"]
+        h = 12 + len(lines) * LABEL_LINE
+        self.parts.append(f'<rect x="{x:g}" y="{y:g}" width="{w:g}" height="{h:g}" fill="#FFFFFF" '
+                          f'stroke="{STYLE["legend_stroke"]}" stroke-width="1"/>')
+        self.parts.append(text_block(x + 8, y + 17, lines, 11, STYLE["text"], anchor="start", line_height=LABEL_LINE))
 
     # ------------------------------------------------------------------ steps
     @staticmethod
@@ -194,24 +229,13 @@ class Builder:
             cy = y + 40 + i * row
             sx, ex = x + 14, x + 58
             kind = item["kind"]
-            if kind == "traffic":
-                self.parts.append(f'<polyline points="{sx},{cy} {ex},{cy}" fill="none" stroke="{STYLE["traffic_stroke"]}" '
-                                  f'stroke-width="1.5" stroke-dasharray="0 4.5" stroke-linecap="round" '
-                                  f'marker-end="url(#arrow-traffic)"/>')
-            elif kind == "diagnostic":
-                self.parts.append(f'<polyline points="{sx},{cy} {ex},{cy}" fill="none" stroke="{STYLE["diagnostic_stroke"]}" '
-                                  f'stroke-width="1.25" stroke-dasharray="0 3.5" stroke-linecap="round" '
-                                  f'marker-end="url(#arrow-diagnostic)"/>')
+            if kind in LINE_STYLES:
+                self.parts.append(f'<polyline points="{sx},{cy} {ex},{cy}" fill="none" {LINE_STYLES[kind]}/>')
             elif kind == "step":
                 self.parts.append(self.step((sx + ex) / 2, cy, 1))
-            elif kind in ("region", "vnet", "subnet", "onprem"):
-                stroke = {
-                    "region": f'stroke="{STYLE["region_stroke"]}" stroke-width="1.5"',
-                    "vnet": f'stroke="{STYLE["vnet_stroke"]}" stroke-width="1" stroke-dasharray="3 3"',
-                    "subnet": f'stroke="{STYLE["vnet_stroke"]}" stroke-width="1" stroke-dasharray="3 3"',
-                    "onprem": f'stroke="{STYLE["onprem_stroke"]}" stroke-width="1" stroke-dasharray="3 3"',
-                }[kind]
-                self.parts.append(f'<rect x="{sx}" y="{cy - 7}" width="{ex - sx}" height="14" fill="#FFFFFF" {stroke}/>')
+            elif kind in CONTAINER_STYLES:
+                stroke, fill = CONTAINER_STYLES[kind]
+                self.parts.append(f'<rect x="{sx}" y="{cy - 7}" width="{ex - sx}" height="14" fill="{fill}" {stroke}/>')
             else:
                 raise ValueError(f"unknown legend kind {kind!r}")
             self.parts.append(text_block(ex + 14, cy + 4, [item["label"]], 11, STYLE["text"], anchor="start"))
@@ -229,6 +253,8 @@ class Builder:
             self.connection(c)
         for n in self.nodes.values():
             self.node(n)
+        for nt in self.spec.get("notes", []):
+            self.note(nt)
         for s in self.spec.get("steps", []):
             self.parts.append(self.step(s["at"][0], s["at"][1], s["number"]))
         if "legend" in self.spec:
