@@ -19,14 +19,15 @@ param owner string
 @maxLength(10)
 param expiresOn string
 
-@description('A small burstable B-series size. 4 GiB of memory is the practical floor for a Paper server.')
+@description('A small burstable B-series size. 8 GiB (B2ms) is the smallest size that fits a 6 GB Paper heap plus the OS; Paper recommends 6-10 GB.')
 @allowed([
+  'Standard_B2ms'
   'Standard_B2s'
   'Standard_B2ls_v2'
   'Standard_B2als_v2'
   'Standard_B2s_v2'
 ])
-param vmSize string = 'Standard_B2s'
+param vmSize string = 'Standard_B2ms'
 
 @description('Admin user name on the VM.')
 param adminUsername string = 'labadmin'

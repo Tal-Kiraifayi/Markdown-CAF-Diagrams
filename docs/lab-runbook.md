@@ -14,7 +14,7 @@ The Cloud lab is the experimenter option in the Cloud self-host path (the other 
 
 One resource group tagged `lab=caf-diagrams-experimenter`, `owner=<alias>`, `expires-on=<yyyy-MM-dd>`, holding:
 
-- One Ubuntu 24.04 LTS VM on a burstable B-series size (default `Standard_B2s`, 2 vCPU, 4 GiB), password login disabled, SSH public key only.
+- One Ubuntu 24.04 LTS VM on a burstable B-series size (default `Standard_B2ms`, 2 vCPU, 8 GiB; Paper recommends a 6-10 GB heap), password login disabled, SSH public key only.
 - One OS disk, Standard SSD (E4, 30 GiB), deleted with the VM.
 - A Standard static public IPv4, a NIC, a /24 virtual network.
 - An NSG allowing only TCP 25565 from anywhere and TCP 22 from one CIDR.
@@ -89,12 +89,12 @@ Retail list prices, USD, East US, checked from the Azure Retail Prices API at de
 
 | Item | Running 24 h | Deallocated by auto-shutdown |
 |---|---|---|
-| VM `Standard_B2s` Linux (about 0.042/h) | about 1.00 | 0 |
+| VM `Standard_B2ms` Linux (about 0.083/h) | about 2.00 | 0 |
 | Standard static public IPv4 (about 0.005/h) | about 0.12 | about 0.12 |
-| Standard SSD E4 30 GiB (about 2.40/month) | about 0.08 | about 0.08 |
-| **Total** | **about 1.20/day** | **about 0.20/day** |
+| Standard SSD E6 64 GiB (about 4.80/month) | about 0.16 | about 0.16 |
+| **Total** | **about 2.28/day** | **about 0.28/day** |
 
-A three-day lab running around the clock costs about 4 in credit, well inside a typical monthly credit. Bandwidth out to players is extra and small at lab scale. The budget alert (default 10/month) catches a lab that was forgotten.
+A three-day lab running around the clock costs about 7 in credit, well inside a typical monthly credit. Bandwidth out to players is extra and small at lab scale. The budget alert (default 10/month) catches a lab that was forgotten.
 
 ## Cost data lag
 

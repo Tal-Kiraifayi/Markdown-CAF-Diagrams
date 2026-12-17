@@ -31,11 +31,12 @@ on:
         required: true
         type: choice
         options:
+          - Standard_B2ms
           - Standard_B2s
           - Standard_B2ls_v2
           - Standard_B2als_v2
           - Standard_B2s_v2
-        default: Standard_B2s
+        default: Standard_B2ms
       ssh_source_cidr:
         description: "The one CIDR allowed to reach SSH, for example 203.0.113.10/32"
         required: true

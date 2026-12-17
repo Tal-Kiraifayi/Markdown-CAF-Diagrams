@@ -144,7 +144,7 @@ resource vm 'Microsoft.Compute/virtualMachines@2024-07-01' = {
         name: 'osdisk-${namePrefix}'
         createOption: 'FromImage'
         deleteOption: 'Delete'
-        diskSizeGB: 30
+        diskSizeGB: 64
         managedDisk: {
           storageAccountType: 'StandardSSD_LRS'
         }
