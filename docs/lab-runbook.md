@@ -1,6 +1,6 @@
 # Cloud self-host: Cloud lab (experimenter): runbook
 
-The Cloud lab is the experimenter option in the Cloud self-host path (the other option there is the CSP/community bulk host). It is the smallest workable Minecraft (Paper) server on Azure, meant for a subscription with a monthly credit (for example a Visual Studio subscription): deploy it, capture evidence that it ran, and remove it a few days later, leaving nothing that bills.
+The Cloud lab is the experimenter option in the Cloud self-host path. It is the smallest workable Minecraft (Paper) server on Azure, meant for a subscription with a monthly credit (for example a Visual Studio subscription): deploy it, capture evidence that it ran, and remove it a few days later, leaving nothing that bills.
 
 | Part | File |
 |---|---|
@@ -85,7 +85,7 @@ Labs that are not expired are excluded from the checks, so a scheduled run does 
 
 ## Cost per day
 
-Retail list prices, USD, East US, checked from the Azure Retail Prices API at deploy time (the deploy summary repeats this with live prices). Estimate: figures vary by region, currency and offer.
+Azure's published retail pay-as-you-go prices, USD, region East US (eastus), SKUs as listed, from the Azure Retail Prices API on 2026-12-16 ([unit prices](azure-retail-prices-2026-12-16.csv)); the deploy summary repeats this with live prices at deploy time. Estimate: figures vary by region, currency and offer. Current prices: [Linux virtual machines](https://azure.microsoft.com/pricing/details/virtual-machines/linux/), [managed disks](https://azure.microsoft.com/pricing/details/managed-disks/), [IP addresses](https://azure.microsoft.com/pricing/details/ip-addresses/), and the [Azure Pricing Calculator](https://azure.microsoft.com/pricing/calculator/).
 
 | Item | Running 24 h | Deallocated by auto-shutdown |
 |---|---|---|
