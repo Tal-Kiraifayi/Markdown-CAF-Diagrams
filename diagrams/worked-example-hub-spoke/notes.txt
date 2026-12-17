@@ -1,0 +1,28 @@
+INFERENCES
+- None drawn. I did not draw traffic through afw-hub even though the subnets carry route tables
+  (rt:rt-gateway, rt:rt-spoke-prod, rt:rt-spoke-nonprod): the inventory does not say where the
+  routes point.
+- The gateway-transit and uses-remote-gateway wording comes straight from the peering Detail column.
+
+LEFT OUT, AND WHY
+- Subscription and region boxes: no subscription is named; every resource is in eastus, so a
+  region box adds nothing.
+- NSGs and route tables as icons: the inventory gives only their names (nsg:nsg-workload-prod,
+  nsg:nsg-workload-nonprod, rt:...), which are written in the subnet labels.
+- log-platform (rg-management) has no connection in the inventory, so it stands alone.
+- afw-hub and bas-hub have no connection in the inventory, so they have no lines.
+- Peering is drawn once per pair (4 peering resources, 2 lines).
+- No icon for subnets: the ICON INDEX has none, so subnets are dashed boxes.
+
+LAYOUT ASSUMPTIONS
+- I estimated text width at about 6 px per character and 14 px per label line. If the build
+  script reports an overlap, the likely culprits are the subnet labels in the spokes.
+- Peering connections use box ids (vnet-hub, vnet-spoke-prod, vnet-spoke-nonprod) as from/to.
+  If the build script only accepts node ids, give each virtual network an anchor node.
+
+QUESTIONS FOR YOU
+- What is on the far side of erc-primary (a site, a provider)? The inventory only says
+  "Washington DC 1000 Mbps".
+- Should rt-gateway and the spoke route tables be shown as routing via afw-hub? Send the route
+  next hops and I will draw it.
+- Does log-platform receive diagnostics from any of these resources?

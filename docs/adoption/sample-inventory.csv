@@ -1,0 +1,23 @@
+Kind,Name,Type,ResourceGroup,Location,Parent,Target,Detail
+bastion,bas-hub,microsoft.network/bastionhosts,rg-connectivity,eastus,vnet-hub/AzureBastionSubnet,,
+connection,con-er-hub,microsoft.network/connections,rg-connectivity,eastus,vgw-er-hub,erc-primary,ExpressRoute
+expressroute,erc-primary,microsoft.network/expressroutecircuits,rg-connectivity,eastus,,,Washington DC 1000 Mbps
+firewall,afw-hub,microsoft.network/azurefirewalls,rg-connectivity,eastus,vnet-hub/AzureFirewallSubnet,,Standard
+gateway,vgw-er-hub,microsoft.network/virtualnetworkgateways,rg-connectivity,eastus,vnet-hub/GatewaySubnet,,ExpressRoute ErGw1AZ
+peering,peer-hub-to-nonprod,microsoft.network/virtualnetworks/virtualnetworkpeerings,rg-connectivity,eastus,vnet-hub,vnet-spoke-nonprod,Connected gateway-transit
+peering,peer-hub-to-prod,microsoft.network/virtualnetworks/virtualnetworkpeerings,rg-connectivity,eastus,vnet-hub,vnet-spoke-prod,Connected gateway-transit
+peering,peer-nonprod-to-hub,microsoft.network/virtualnetworks/virtualnetworkpeerings,rg-nonprod,eastus,vnet-spoke-nonprod,vnet-hub,Connected uses-remote-gateway
+peering,peer-prod-to-hub,microsoft.network/virtualnetworks/virtualnetworkpeerings,rg-prod,eastus,vnet-spoke-prod,vnet-hub,Connected uses-remote-gateway
+resource,log-platform,microsoft.operationalinsights/workspaces,rg-management,eastus,,,pergb2018
+subnet,AzureBastionSubnet,microsoft.network/virtualnetworks/subnets,rg-connectivity,eastus,vnet-hub,,10.0.2.0/26
+subnet,AzureFirewallSubnet,microsoft.network/virtualnetworks/subnets,rg-connectivity,eastus,vnet-hub,,10.0.1.0/26
+subnet,GatewaySubnet,microsoft.network/virtualnetworks/subnets,rg-connectivity,eastus,vnet-hub,,10.0.0.0/27 rt:rt-gateway
+subnet,snet-workload,microsoft.network/virtualnetworks/subnets,rg-nonprod,eastus,vnet-spoke-nonprod,,10.2.0.0/24 nsg:nsg-workload-nonprod rt:rt-spoke-nonprod
+subnet,snet-workload,microsoft.network/virtualnetworks/subnets,rg-prod,eastus,vnet-spoke-prod,,10.1.0.0/24 nsg:nsg-workload-prod rt:rt-spoke-prod
+vm,vm-nonprod-01,microsoft.compute/virtualmachines,rg-nonprod,eastus,vnet-spoke-nonprod/snet-workload,,
+vm,vm-nonprod-02,microsoft.compute/virtualmachines,rg-nonprod,eastus,vnet-spoke-nonprod/snet-workload,,
+vm,vm-prod-01,microsoft.compute/virtualmachines,rg-prod,eastus,vnet-spoke-prod/snet-workload,,
+vm,vm-prod-02,microsoft.compute/virtualmachines,rg-prod,eastus,vnet-spoke-prod/snet-workload,,
+vnet,vnet-hub,microsoft.network/virtualnetworks,rg-connectivity,eastus,,,10.0.0.0/16
+vnet,vnet-spoke-nonprod,microsoft.network/virtualnetworks,rg-nonprod,eastus,,,10.2.0.0/16
+vnet,vnet-spoke-prod,microsoft.network/virtualnetworks,rg-prod,eastus,,,10.1.0.0/16

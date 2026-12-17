@@ -1,7 +1,8 @@
 """Build a diagram SVG from its TOML description.
 
 Usage: python tools/build_diagram.py diagrams/<name>/diagram.toml
-Writes diagram.svg beside the TOML. Standard library only (Python 3.11+).
+Writes diagram.svg beside the TOML (any file name works, for example diagram.toml.txt).
+Fails without writing anything when an icon path is not listed in icons/manifest.csv. Standard library only (Python 3.11+).
 
 Icons are embedded as data: URIs holding the original file bytes, base64-encoded (an encoding,
 not compression), so each icon stays byte-identical and isolated from the others' internal ids.
@@ -15,12 +16,14 @@ resource_group boxes; solid flow and dashed api lines; boxed notes) are not meas
 from __future__ import annotations
 
 import base64
+import csv
 import sys
 import tomllib
 from html import escape
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
+MANIFEST = REPO_ROOT / "icons" / "manifest.csv"
 
 FONT = "'Segoe UI', 'Segoe UI Web (West European)', -apple-system, BlinkMacSystemFont, Roboto, 'Helvetica Neue', Arial, sans-serif"
 
@@ -87,6 +90,27 @@ ANNOTATION_SIZE = 10
 STEP_RADIUS = 9
 
 
+class SpecError(ValueError):
+    """A mistake in a diagram.toml, reported as one line instead of a traceback."""
+
+
+def icon_problems(spec: dict) -> list[str]:
+    """Icon paths not listed in icons/manifest.csv, and icon keys used but not declared in [icons].
+
+    Catches made-up icon names (for example from an AI assistant) before any file is read.
+    """
+    with MANIFEST.open(newline="", encoding="utf-8") as fh:
+        known = {row["file"] for row in csv.DictReader(fh)}
+    declared = spec.get("icons", {})
+    problems = [f"[icons] {key} = {path!r} is not in icons/manifest.csv (see docs/adoption/icon-index.csv)"
+                for key, path in declared.items() if path not in known]
+    used = [(f"node {n.get('id', '?')}", n.get("icon")) for n in spec.get("nodes", [])]
+    used += [(f"container {c.get('id', '?')}", c["icon"]) for c in spec.get("containers", []) if "icon" in c]
+    problems += [f"{where} uses icon {key!r}, which [icons] does not declare"
+                 for where, key in used if key not in declared]
+    return problems
+
+
 def load_icon_uri(repo_path: str) -> str:
     data = (REPO_ROOT / repo_path).read_bytes()
     return "data:image/svg+xml;base64," + base64.b64encode(data).decode("ascii")
@@ -115,6 +139,7 @@ class Builder:
         self.icon_paths: dict[str, str] = spec["icons"]
         self.icon_uris: dict[str, str] = {}
         self.nodes = {n["id"]: n for n in spec.get("nodes", [])}
+        self.containers = {c["id"]: c for c in spec.get("containers", []) if "id" in c}
         self.parts: list[str] = []
 
     def icon(self, key: str) -> str:
@@ -167,6 +192,10 @@ class Builder:
                                      line_height=LABEL_LINE))
 
     def anchor(self, node_id: str, side: str, gap: float = 6) -> tuple[float, float]:
+        if node_id not in self.nodes and node_id in self.containers:
+            return self.box_anchor(self.containers[node_id], side)
+        if node_id not in self.nodes:
+            raise SpecError(f"connection end {node_id!r} is not a node or container id")
         n = self.nodes[node_id]
         half = n.get("size", ICON_SIZE) / 2
         x, y = n["x"], n["y"]
@@ -180,6 +209,15 @@ class Builder:
             label_lines = len(n["label"].split("\n"))
             return x, y + half + 4 + label_lines * LABEL_LINE + gap
         raise ValueError(f"unknown side {side!r}")
+
+    @staticmethod
+    def box_anchor(c: dict, side: str) -> tuple[float, float]:
+        """The midpoint of one side of a container, so a line can join two boxes (for example a peering)."""
+        x, y, w, h = c["x"], c["y"], c["w"], c["h"]
+        points = {"l": (x, y + h / 2), "r": (x + w, y + h / 2), "t": (x + w / 2, y), "b": (x + w / 2, y + h)}
+        if side not in points:
+            raise SpecError(f"unknown side {side!r} on container {c.get('id', '?')}")
+        return points[side]
 
     # ------------------------------------------------------------------ connections
     def connection(self, c: dict) -> None:
@@ -300,7 +338,18 @@ def main(argv: list[str]) -> int:
         return 2
     toml_path = Path(argv[1]).resolve()
     spec = tomllib.loads(toml_path.read_text(encoding="utf-8"))
-    svg = Builder(spec).build()
+    problems = icon_problems(spec)
+    if problems:
+        for p in problems:
+            print(f"FAIL {p}", file=sys.stderr)
+        print(f"FAIL {len(problems)} unknown icon(s); diagram.svg not written", file=sys.stderr)
+        return 1
+    try:
+        svg = Builder(spec).build()
+    except (SpecError, KeyError, ValueError) as exc:
+        print(f"FAIL {toml_path.name}: {exc if isinstance(exc, SpecError) else repr(exc)}; diagram.svg not written",
+              file=sys.stderr)
+        return 1
     out = toml_path.with_name("diagram.svg")
     out.write_bytes(svg.encode("utf-8"))
     print(f"wrote {out.relative_to(REPO_ROOT).as_posix()} ({out.stat().st_size} bytes)")

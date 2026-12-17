@@ -1,0 +1,69 @@
+// Inventory for Markdown CAF diagrams: detail pass. Read-only.
+// Returns names and address ranges, never resource IDs, keys, IP addresses or tags.
+// Virtual machines come from their network interfaces (Kind vm), so each shows the subnet it is in.
+// Run it for one subscription (or one landing zone) at a time. See docs/adoption/README.md.
+// Columns: Kind, Name, Type, ResourceGroup, Location, Parent, Target, Detail
+Resources
+| where type !in~ (
+    'microsoft.compute/disks', 'microsoft.compute/snapshots', 'microsoft.compute/restorepointcollections',
+    'microsoft.compute/virtualmachines', 'microsoft.compute/virtualmachines/extensions',
+    'microsoft.network/networkwatchers',
+    'microsoft.network/networkwatchers/flowlogs', 'microsoft.network/networksecuritygroups',
+    'microsoft.network/routetables', 'microsoft.network/publicipaddresses',
+    'microsoft.network/privatednszones/virtualnetworklinks', 'microsoft.network/networkintentpolicies',
+    'microsoft.alertsmanagement/smartdetectoralertrules', 'microsoft.insights/actiongroups',
+    'microsoft.insights/metricalerts', 'microsoft.insights/scheduledqueryrules')
+| where type !~ 'microsoft.network/networkinterfaces' or isnotempty(tostring(properties.virtualMachine.id))
+| extend subnetId = coalesce(tostring(properties.subnet.id), tostring(properties.ipConfigurations[0].properties.subnet.id))
+| extend vnetSubnet = iff(isempty(subnetId), '', strcat(extract('(?i)virtualNetworks/([^/]+)', 1, subnetId), '/', extract('(?i)subnets/([^/]+)', 1, subnetId)))
+| extend Kind = case(
+    type =~ 'microsoft.network/virtualnetworks', 'vnet',
+    type =~ 'microsoft.network/networkinterfaces', 'vm',
+    type =~ 'microsoft.network/virtualnetworkgateways', 'gateway',
+    type =~ 'microsoft.network/connections', 'connection',
+    type =~ 'microsoft.network/expressroutecircuits', 'expressroute',
+    type =~ 'microsoft.network/localnetworkgateways', 'local-gateway',
+    type =~ 'microsoft.network/privateendpoints', 'private-endpoint',
+    type =~ 'microsoft.network/azurefirewalls', 'firewall',
+    type =~ 'microsoft.network/bastionhosts', 'bastion',
+    'resource')
+| extend Name = iff(Kind == 'vm', extract('[^/]+$', 0, tostring(properties.virtualMachine.id)), name)
+| extend Type = iff(Kind == 'vm', 'microsoft.compute/virtualmachines', type)
+| extend Parent = iff(Kind == 'connection', extract('[^/]+$', 0, tostring(properties.virtualNetworkGateway1.id)), vnetSubnet)
+| extend Target = case(
+    Kind == 'connection', extract('[^/]+$', 0, coalesce(tostring(properties.peer.id), tostring(properties.virtualNetworkGateway2.id), tostring(properties.localNetworkGateway2.id))),
+    Kind == 'private-endpoint', extract('[^/]+$', 0, coalesce(tostring(properties.privateLinkServiceConnections[0].properties.privateLinkServiceId), tostring(properties.manualPrivateLinkServiceConnections[0].properties.privateLinkServiceId))),
+    '')
+| extend Detail = case(
+    Kind == 'vnet', strcat_array(properties.addressSpace.addressPrefixes, ' '),
+    Kind == 'gateway', strcat(tostring(properties.gatewayType), ' ', tostring(properties.sku.name)),
+    Kind == 'connection', tostring(properties.connectionType),
+    Kind == 'expressroute', strcat(tostring(properties.serviceProviderProperties.peeringLocation), ' ', tostring(properties.serviceProviderProperties.bandwidthInMbps), ' Mbps'),
+    Kind == 'private-endpoint', strcat_array(properties.privateLinkServiceConnections[0].properties.groupIds, ' '),
+    Kind == 'firewall', tostring(properties.sku.tier),
+    Kind == 'resource', coalesce(tostring(sku.name), tostring(kind)),
+    '')
+| project Kind, Name, Type, ResourceGroup = resourceGroup, Location = location, Parent, Target, Detail
+| union (
+    Resources
+    | where type =~ 'microsoft.network/virtualnetworks'
+    | mv-expand s = properties.subnets
+    | where isnotempty(s)
+    | extend nsg = extract('[^/]+$', 0, tostring(s.properties.networkSecurityGroup.id)),
+             rt = extract('[^/]+$', 0, tostring(s.properties.routeTable.id))
+    | project Kind = 'subnet', Name = tostring(s.name), Type = 'microsoft.network/virtualnetworks/subnets',
+              ResourceGroup = resourceGroup, Location = location, Parent = name, Target = '',
+              Detail = strcat(coalesce(tostring(s.properties.addressPrefix), strcat_array(s.properties.addressPrefixes, ' ')),
+                              iff(isempty(nsg), '', strcat(' nsg:', nsg)), iff(isempty(rt), '', strcat(' rt:', rt))))
+| union (
+    Resources
+    | where type =~ 'microsoft.network/virtualnetworks'
+    | mv-expand p = properties.virtualNetworkPeerings
+    | where isnotempty(p)
+    | project Kind = 'peering', Name = tostring(p.name), Type = 'microsoft.network/virtualnetworks/virtualnetworkpeerings',
+              ResourceGroup = resourceGroup, Location = location, Parent = name,
+              Target = extract('[^/]+$', 0, tostring(p.properties.remoteVirtualNetwork.id)),
+              Detail = strcat(tostring(p.properties.peeringState),
+                              iff(tobool(p.properties.allowGatewayTransit), ' gateway-transit', ''),
+                              iff(tobool(p.properties.useRemoteGateways), ' uses-remote-gateway', '')))
+| order by Kind asc, Parent asc, Name asc

@@ -23,11 +23,21 @@ Minecraft hosting cases for Project Hallonia and MC Doggo Mod, one diagram per c
 - Outside the home, different computer: [Project Hallonia](diagrams/hallonia-server-outside-home/README.md), [MC Doggo Mod](diagrams/mc-doggo-server-outside-home/README.md)
 - Cloud lab (experimenter): [Project Hallonia](diagrams/hallonia-cloud-lab/README.md), [MC Doggo Mod](diagrams/mc-doggo-cloud-lab/README.md)
 
+## Adopt this for your own Azure
+
+Fork it, and use an AI assistant such as Azure Copilot to describe your own estate in the same style. It's a starting point: no support is offered, and what you publish is yours to check.
+
+- **Markdown only:** copy a demo template, [Azure cloud](diagrams/demo_azure-cloud/README.md) or [home lab](diagrams/demo_home-lab/README.md), and have the assistant rewrite it from your inventory. GitHub renders it; no tools needed.
+- **Full Learn-style diagram:** the assistant writes a `diagram.toml`; the [Build diagrams workflow](.github/workflows/build-diagrams.yml) turns it into `diagram.svg` when you commit it.
+- The assistant only writes text and never makes SVG or icons. Start from the [adoption kit](docs/adoption/README.md): the [starter prompt](docs/adoption/starter-prompt.md), a Resource Graph [inventory query](docs/adoption/inventory-detail.kql), chunking for big estates, and a [worked example](diagrams/worked-example-hub-spoke/README.md).
+
 Build and check a diagram (Python 3.11+, standard library only):
 
 ```
 python tools/build_diagram.py diagrams/hub-spoke-expressroute/diagram.toml
 python tools/check_diagram.py diagrams/*/diagram.svg
+python tools/check_icon_refs.py
+python tools/style_block.py --check
 ```
 
 **Public repository.** No personal data, local paths, employer or client details, or secrets. License: none yet, chosen once the contents are known. The icons are Microsoft's, used under the Azure icon terms, and will never be covered by this repository's license.

@@ -1,0 +1,42 @@
+name,file
+Bastions,icons/azure-v25/02422-icon-service-Bastions.svg
+Branch,icons/azure-v25/10782-icon-service-Branch.svg
+Builds,icons/azure-v25/10785-icon-service-Builds.svg
+Cost Management,icons/azure-v25/10019-icon-service-Cost-Management.svg
+DDoS Protection Plans,icons/azure-v25/10072-icon-service-DDoS-Protection-Plans.svg
+Dev Console,icons/azure-v25/10796-icon-service-Dev-Console.svg
+Disks,icons/azure-v25/10032-icon-service-Disks.svg
+ExpressRoute Circuits,icons/azure-v25/10079-icon-service-ExpressRoute-Circuits.svg
+File,icons/azure-v25/10800-icon-service-File.svg
+Firewalls,icons/azure-v25/10084-icon-service-Firewalls.svg
+Function Apps,icons/azure-v25/10029-icon-service-Function-Apps.svg
+Hosts,icons/azure-v25/10347-icon-service-Hosts.svg
+Key Vaults,icons/azure-v25/10245-icon-service-Key-Vaults.svg
+Log Analytics Workspaces,icons/azure-v25/00009-icon-service-Log-Analytics-Workspaces.svg
+Managed Identities,icons/azure-v25/10227-icon-service-Managed-Identities.svg
+Network Security Groups,icons/azure-v25/10067-icon-service-Network-Security-Groups.svg
+Public IP Addresses,icons/azure-v25/10069-icon-service-Public-IP-Addresses.svg
+Resource Groups,icons/azure-v25/10007-icon-service-Resource-Groups.svg
+Scheduler,icons/azure-v25/10833-icon-service-Scheduler.svg
+Storage Accounts,icons/azure-v25/10086-icon-service-Storage-Accounts.svg
+Subscriptions,icons/azure-v25/10002-icon-service-Subscriptions.svg
+Tag,icons/azure-v25/10014-icon-service-Tag.svg
+Users,icons/azure-v25/10230-icon-service-Users.svg
+VM Scale Sets,icons/azure-v25/10034-icon-service-VM-Scale-Sets.svg
+Virtual Machine,icons/azure-v25/10021-icon-service-Virtual-Machine.svg
+Virtual Network Gateways,icons/azure-v25/10063-icon-service-Virtual-Network-Gateways.svg
+Virtual Networks,icons/azure-v25/10061-icon-service-Virtual-Networks.svg
+Microsoft Entra ID,icons/entra/Microsoft Entra ID color icon.svg
+Router,icons/fluent/ic_fluent_router_24_filled.svg
+Server,icons/fluent/ic_fluent_server_24_filled.svg
+Bot,icons/m365/Bot.svg
+Building,icons/m365/Building.svg
+Code,icons/m365/Code.svg
+Comment Multiple,icons/m365/Comment Multiple.svg
+Desktop Tower,icons/m365/Desktop Tower.svg
+Globe,icons/m365/Globe.svg
+Lock Shield,icons/m365/Lock Shield.svg
+Merge,icons/m365/Merge.svg
+Person Desktop,icons/m365/Person Desktop.svg
+Window,icons/m365/Window.svg
+Window Dev Edit,icons/m365/Window Dev Edit.svg

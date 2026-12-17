@@ -1,0 +1,12 @@
+// Inventory for Markdown CAF diagrams: summary pass. Read-only.
+// One row per subscription, resource group, region and resource type, with a count. No resource names.
+// Use it to plan the chunks for the detail pass (docs/adoption/chunking.md).
+// Columns: Subscription, ResourceGroup, Location, Type, Count
+Resources
+| summarize Count = count() by subscriptionId, ResourceGroup = resourceGroup, Location = location, Type = type
+| join kind = leftouter (
+    ResourceContainers
+    | where type =~ 'microsoft.resources/subscriptions'
+    | project subscriptionId, Subscription = name) on subscriptionId
+| project Subscription, ResourceGroup, Location, Type, Count
+| order by Subscription asc, ResourceGroup asc, Type asc
