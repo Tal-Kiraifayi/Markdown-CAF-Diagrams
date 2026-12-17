@@ -1,0 +1,34 @@
+item,service,product,sku,meter,unit,usd,region,note
+VM B2ms Linux,Virtual Machines,Virtual Machines BS Series,B2ms,B2ms,1 Hour,0.0832,eastus,2 vCPU 8 GiB burstable
+VM B4ms Linux,Virtual Machines,Virtual Machines BS Series,B4ms,B4ms,1 Hour,0.166,eastus,4 vCPU 16 GiB burstable
+VM B2s Linux,Virtual Machines,Virtual Machines BS Series,B2s,B2s,1 Hour,0.0416,eastus,2 vCPU 4 GiB burstable
+VM D2as v5 Linux,Virtual Machines,Virtual Machines Dasv5 Series,Standard_D2as_v5,D2as v5,1 Hour,0.086,eastus,
+VM D2as v5 Linux Spot,Virtual Machines,Virtual Machines Dasv5 Series,Standard_D2as_v5 Spot,D2as v5 Spot,1 Hour,0.018155,eastus,no B-series Spot meters were returned
+VM D4as v5 Linux,Virtual Machines,Virtual Machines Dasv5 Series,Standard_D4as_v5,D4as v5,1 Hour,0.172,eastus,
+VM D4as v5 Linux Spot,Virtual Machines,Virtual Machines Dasv5 Series,Standard_D4as_v5 Spot,D4as v5 Spot,1 Hour,0.036309,eastus,
+Disk E6,Storage,Standard SSD Managed Disks,E6 LRS,E6 LRS Disk,1/Month,4.8,eastus,64 GiB
+Disk E10,Storage,Standard SSD Managed Disks,E10 LRS,E10 LRS Disk,1/Month,9.6,eastus,128 GiB
+Disk operations,Storage,Standard SSD Managed Disks,E6 LRS,E6 LRS Disk Operations,10K,0.002,eastus,
+Snapshots,Storage,Standard HDD Managed Disks,Snapshots LRS,LRS Snapshots,1 GB/Month,0.05,eastus,
+Public IP Standard static,Virtual Network,IP Addresses,Standard,Standard IPv4 Static Public IP,1 Hour,0.005,eastus,
+Egress first 100 GB,Bandwidth,Rtn Preference: MGN,Standard,Standard Data Transfer Out,1 GB,0,eastus,tier from 0 GB
+Egress above 100 GB,Bandwidth,Rtn Preference: MGN,Standard,Standard Data Transfer Out,1 GB,0.087,eastus,tier from 100 GB
+Load Balancer Standard rules,Load Balancer,Load Balancer,Standard,Standard Included LB Rules and Outbound Rules,1 Hour,0.025,Global,first 5 rules
+Load Balancer Standard extra rule,Load Balancer,Load Balancer,Standard,Standard Overage LB Rules and Outbound Rules,1/Hour,0.01,Global,
+Load Balancer data,Load Balancer,Load Balancer,Standard,Standard Data Processed,1 GB,0.005,Global,
+Azure Firewall Basic,Azure Firewall,Azure Firewall,Basic,Basic Deployment,1 Hour,0.395,eastus,
+Azure Firewall Basic data,Azure Firewall,Azure Firewall,Basic,Basic Data Processed,1 GB,0.065,eastus,
+Azure Firewall Standard,Azure Firewall,Azure Firewall,Standard,Standard Deployment,1 Hour,1.25,eastus,
+DDoS IP Protection,Azure DDOS Protection,Azure DDOS Protection,Azure DDoS Protection IP Protection,IP Protection Resource,1 Hour,0.2726,eastus,per public IP
+DDoS Network Protection plan,Azure DDOS Protection,Azure DDOS Protection,Network Protection,Network Protection Plan,1 Hour,4.032258,eastus,covers up to 100 public IPs
+DDoS Network Protection extra IP,Azure DDOS Protection,Azure DDOS Protection,Network Protection,Network Protection Resource,1 Hour,0.040322,eastus,each IP above 100
+Private endpoint,Virtual Network,Virtual Network Private Link,Standard,Standard Private Endpoint,1 Hour,0.01,Global,
+Bastion Basic,Azure Bastion,Azure Bastion,Basic,Basic Gateway,1 Hour,0.19,eastus,per Bastion host
+Bastion Standard,Azure Bastion,Azure Bastion,Standard,Standard Gateway,1 Hour,0.29,eastus,per Bastion host
+Bastion Standard extra instance,Azure Bastion,Azure Bastion,Standard,Standard Additional Gateway,1 Hour,0.14,eastus,
+Log Analytics ingestion,Log Analytics,Log Analytics,Analytics Logs,Analytics Logs Data Ingestion,1 GB,2.3,eastus,first 5 GB a month at 0
+Defender for Servers Plan 2,Microsoft Defender for Cloud,Microsoft Defender for Servers,Standard P2,Standard P2 Node,1 Hour,0.02,eastus,needed for just-in-time VM access
+Container Instances vCPU,Container Instances,Container Instances,Standard,Standard vCPU Duration,1 Hour,0.0405,eastus,
+Container Instances memory,Container Instances,Container Instances,Standard,Standard Memory Duration,1 GB Hour,0.00445,eastus,
+Azure Files Hot LRS,Storage,Files v2,Hot LRS,Hot LRS Data Stored,1 GB/Month,0.0287,eastus,
+Key Vault operations,Key Vault,Key Vault,Standard,Operations,10K,0.03,eastus,

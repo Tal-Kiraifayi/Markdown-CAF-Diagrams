@@ -4,6 +4,7 @@ CAF-style Azure architecture diagrams as Markdown pages and SVG images, viewed o
 
 - [How the diagrams are made](docs/approach.md)
 - [Icon conversion inventory](docs/icon-conversion.md)
+- [Azure unit prices used for the hosting quotes](docs/azure-retail-prices-2026-12-16.csv): Azure Retail Prices API (https://prices.azure.com/api/retail/prices), retail pay-as-you-go USD, fetched 2026-12-16. Estimates; check the Azure Pricing Calculator.
 
 ## Diagrams
 
