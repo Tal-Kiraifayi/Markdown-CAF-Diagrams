@@ -1,0 +1,26 @@
+
+INFERENCES (marked "inferred" on the page)
+- Tenant and subscription: the inventory has neither, so the headings say "not in inventory" and all four resource groups sit under one placeholder subscription. They may belong to several subscriptions (a hub subscription and landing-zone subscriptions is typical).
+- Flow 2: traffic leaves the gateway for the firewall. Basis: rt-gateway exists on GatewaySubnet. Its routes are not in the inventory.
+- Flow 3: spoke traffic passes through the firewall. Basis: rt-spoke-prod and rt-spoke-nonprod exist on the workload subnets. Routes not in the inventory.
+- Flow 4: Bastion reaches the VMs in both spokes. Basis: Bastion is in the hub and the spokes are peered. The inventory has no Bastion-to-VM link.
+- Route tables and NSGs are listed as resources only because subnet Detail names them (rt:... and nsg:...). Their own rows were not in the inventory.
+
+LEFT OUT AND WHY
+- On-premises network: not in the inventory (the ExpressRoute circuit's far end is a provider, not a named network), so I drew no on-premises box.
+- Diagnostics from the gateway and firewall to log-platform: the demo template has them, but the inventory has no diagnostic settings. No dotted line drawn.
+- Subnet-only boundaries: each spoke has one subnet, so it is in the vnet heading as in the template; the hub subnets are in the Notes column.
+- Peerings are table rows, not arrows: the hub-to-spoke link is drawn once per flow (3), not once per peering direction.
+- Prices, IDs and IP addresses: none used. Address ranges (CIDR) are as given.
+
+NO ICON FITS (cells left empty)
+- con-er-hub (connection)
+- rt-gateway, rt-spoke-prod, rt-spoke-nonprod (route tables)
+- peer-hub-to-prod, peer-hub-to-nonprod, peer-prod-to-hub, peer-nonprod-to-hub (peerings)
+
+QUESTIONS FOR YOU
+1. Which subscription holds each resource group, and what are the tenant and subscription display names (placeholders are fine, the repository is public)?
+2. Do you want the on-premises network drawn as a box on the left? If so, give it a placeholder name.
+3. Do the gateway and firewall send diagnostics to log-platform? If yes, I will add the dotted lines.
+4. What are the actual routes in rt-gateway, rt-spoke-prod and rt-spoke-nonprod (next hop)? That would turn flows 2 and 3 from inferred into stated.
+5. Should a tier 2 diagram.toml be made from this inventory next?

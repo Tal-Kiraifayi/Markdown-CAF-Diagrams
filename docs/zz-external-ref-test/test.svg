@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="360" height="120" viewBox="0 0 360 120">
+<rect width="360" height="120" fill="#FFFFFF" stroke="#1490DF" stroke-dasharray="3 3"/>
+<image x="20" y="30" width="48" height="48" href="../../icons/azure-v25/10084-icon-service-Firewalls.svg" xlink:href="../../icons/azure-v25/10084-icon-service-Firewalls.svg"/>
+<text x="84" y="52" font-family="Segoe UI, Arial, sans-serif" font-size="14" fill="#000000">External icon reference test.</text>
+<text x="84" y="74" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#3F3F3F">A firewall icon should appear on the left if it loads.</text>
+</svg>

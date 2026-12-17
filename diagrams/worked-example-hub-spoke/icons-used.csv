@@ -1,0 +1,9 @@
+name,file,used_for
+ExpressRoute Circuits,icons/azure-v25/10079-icon-service-ExpressRoute-Circuits.svg,erc-primary
+Virtual Network Gateways,icons/azure-v25/10063-icon-service-Virtual-Network-Gateways.svg,vgw-er-hub
+Firewalls,icons/azure-v25/10084-icon-service-Firewalls.svg,afw-hub
+Bastions,icons/azure-v25/02422-icon-service-Bastions.svg,bas-hub
+Virtual Machine,icons/azure-v25/10021-icon-service-Virtual-Machine.svg,vm-prod-01; vm-prod-02; vm-nonprod-01; vm-nonprod-02
+Log Analytics Workspaces,icons/azure-v25/00009-icon-service-Log-Analytics-Workspaces.svg,log-platform
+Resource Groups,icons/azure-v25/10007-icon-service-Resource-Groups.svg,rg-connectivity; rg-prod; rg-nonprod; rg-management (box corner icons)
+Virtual Networks,icons/azure-v25/10061-icon-service-Virtual-Networks.svg,vnet-hub; vnet-spoke-prod; vnet-spoke-nonprod (box corner icons)

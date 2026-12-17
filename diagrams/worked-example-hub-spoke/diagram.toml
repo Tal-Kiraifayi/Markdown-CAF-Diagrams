@@ -1,0 +1,298 @@
+[diagram]
+title = "Hub-and-spoke network with ExpressRoute"
+version = "0.1"
+date = "2026-12-16"
+width = 1240
+height = 700
+description = "A hub virtual network, vnet-hub (10.0.0.0/16), in resource group rg-connectivity holds a gateway subnet with the ExpressRoute virtual network gateway vgw-er-hub, a firewall subnet with Azure Firewall afw-hub, and a bastion subnet with bas-hub. The ExpressRoute circuit erc-primary (Washington DC, 1000 Mbps) connects to the gateway on the left. The hub is peered to two spoke virtual networks on the right: vnet-spoke-prod (10.1.0.0/16) with two virtual machines, and vnet-spoke-nonprod (10.2.0.0/16) with two virtual machines. A Log Analytics workspace, log-platform, sits in rg-management with no connections in the inventory."
+
+[icons]
+er = "icons/azure-v25/10079-icon-service-ExpressRoute-Circuits.svg"
+gateway = "icons/azure-v25/10063-icon-service-Virtual-Network-Gateways.svg"
+firewall = "icons/azure-v25/10084-icon-service-Firewalls.svg"
+bastion = "icons/azure-v25/02422-icon-service-Bastions.svg"
+vm = "icons/azure-v25/10021-icon-service-Virtual-Machine.svg"
+logws = "icons/azure-v25/00009-icon-service-Log-Analytics-Workspaces.svg"
+rg = "icons/azure-v25/10007-icon-service-Resource-Groups.svg"
+vnet = "icons/azure-v25/10061-icon-service-Virtual-Networks.svg"
+
+# ---- hub ----
+[[containers]]
+id = "rg-connectivity"
+kind = "resource_group"
+label = "rg-connectivity"
+x = 230
+y = 90
+w = 520
+h = 500
+label_pos = "top-left"
+icon = "rg"
+icon_corner = "tr"
+
+[[containers]]
+id = "vnet-hub"
+kind = "vnet"
+label = "vnet-hub\n10.0.0.0/16"
+x = 250
+y = 126
+w = 480
+h = 444
+label_pos = "top-left"
+icon = "vnet"
+icon_corner = "tr"
+
+[[containers]]
+id = "snet-gateway"
+kind = "subnet"
+label = "GatewaySubnet\n10.0.0.0/27\nrt:rt-gateway"
+x = 270
+y = 180
+w = 200
+h = 160
+label_pos = "top-left"
+
+[[containers]]
+id = "snet-firewall"
+kind = "subnet"
+label = "AzureFirewallSubnet\n10.0.1.0/26"
+x = 510
+y = 180
+w = 200
+h = 160
+label_pos = "top-left"
+
+[[containers]]
+id = "snet-bastion"
+kind = "subnet"
+label = "AzureBastionSubnet\n10.0.2.0/26"
+x = 270
+y = 380
+w = 200
+h = 160
+label_pos = "top-left"
+
+# ---- spoke prod ----
+[[containers]]
+id = "rg-prod"
+kind = "resource_group"
+label = "rg-prod"
+x = 800
+y = 80
+w = 416
+h = 276
+label_pos = "top-left"
+icon = "rg"
+icon_corner = "tr"
+
+[[containers]]
+id = "vnet-spoke-prod"
+kind = "vnet"
+label = "vnet-spoke-prod\n10.1.0.0/16"
+x = 820
+y = 116
+w = 376
+h = 220
+label_pos = "top-left"
+icon = "vnet"
+icon_corner = "tr"
+
+[[containers]]
+id = "snet-prod"
+kind = "subnet"
+label = "snet-workload\n10.1.0.0/24\nnsg:nsg-workload-prod\nrt:rt-spoke-prod"
+x = 840
+y = 166
+w = 336
+h = 150
+label_pos = "top-left"
+
+# ---- spoke nonprod ----
+[[containers]]
+id = "rg-nonprod"
+kind = "resource_group"
+label = "rg-nonprod"
+x = 800
+y = 396
+w = 416
+h = 276
+label_pos = "top-left"
+icon = "rg"
+icon_corner = "tr"
+
+[[containers]]
+id = "vnet-spoke-nonprod"
+kind = "vnet"
+label = "vnet-spoke-nonprod\n10.2.0.0/16"
+x = 820
+y = 432
+w = 376
+h = 220
+label_pos = "top-left"
+icon = "vnet"
+icon_corner = "tr"
+
+[[containers]]
+id = "snet-nonprod"
+kind = "subnet"
+label = "snet-workload\n10.2.0.0/24\nnsg:nsg-workload-nonprod\nrt:rt-spoke-nonprod"
+x = 840
+y = 482
+w = 336
+h = 150
+label_pos = "top-left"
+
+# ---- management ----
+[[containers]]
+id = "rg-management"
+kind = "resource_group"
+label = "rg-management"
+x = 24
+y = 520
+w = 166
+h = 156
+label_pos = "top-left"
+icon = "rg"
+icon_corner = "tr"
+
+# ---- nodes ----
+[[nodes]]
+id = "erc"
+icon = "er"
+label = "erc-primary\nWashington DC 1000 Mbps"
+x = 110
+y = 200
+
+[[nodes]]
+id = "gw"
+icon = "gateway"
+label = "vgw-er-hub\nExpressRoute ErGw1AZ"
+x = 370
+y = 268
+
+[[nodes]]
+id = "fw"
+icon = "firewall"
+label = "afw-hub\nStandard"
+x = 610
+y = 268
+
+[[nodes]]
+id = "bas"
+icon = "bastion"
+label = "bas-hub"
+x = 370
+y = 468
+
+[[nodes]]
+id = "vm-prod-01"
+icon = "vm"
+label = "vm-prod-01"
+x = 1000
+y = 260
+
+[[nodes]]
+id = "vm-prod-02"
+icon = "vm"
+label = "vm-prod-02"
+x = 1110
+y = 260
+
+[[nodes]]
+id = "vm-nonprod-01"
+icon = "vm"
+label = "vm-nonprod-01"
+x = 1000
+y = 576
+
+[[nodes]]
+id = "vm-nonprod-02"
+icon = "vm"
+label = "vm-nonprod-02"
+x = 1110
+y = 576
+
+[[nodes]]
+id = "log"
+icon = "logws"
+label = "log-platform\npergb2018"
+x = 107
+y = 592
+
+# ---- connections ----
+[[connections]]
+from = "erc"
+from_side = "r"
+to = "gw"
+to_side = "l"
+kind = "tunnel"
+via = [[200, 200], [200, 268]]
+
+[[connections]]
+from = "vnet-hub"
+from_side = "r"
+to = "vnet-spoke-prod"
+to_side = "l"
+kind = "peering"
+via = [[775, 348], [775, 226]]
+
+[[connections]]
+from = "vnet-hub"
+from_side = "r"
+to = "vnet-spoke-nonprod"
+to_side = "l"
+kind = "peering"
+via = [[775, 348], [775, 542]]
+
+# ---- steps ----
+[[steps]]
+number = 1
+at = [165, 200]
+text = "con-er-hub connects the ExpressRoute circuit erc-primary to the gateway vgw-er-hub."
+
+[[steps]]
+number = 2
+at = [790, 226]
+text = "vnet-hub is peered with vnet-spoke-prod (peer-hub-to-prod and peer-prod-to-hub, both Connected). The hub side has gateway-transit; the spoke side uses-remote-gateway."
+
+[[steps]]
+number = 3
+at = [790, 542]
+text = "vnet-hub is peered with vnet-spoke-nonprod (peer-hub-to-nonprod and peer-nonprod-to-hub, both Connected). The hub side has gateway-transit; the spoke side uses-remote-gateway."
+
+# ---- notes ----
+[[notes]]
+x = 510
+y = 400
+w = 200
+text = "Peerings are drawn once per pair; each pair has one peering resource in each virtual network."
+
+# ---- legend ----
+[legend]
+x = 24
+y = 290
+w = 166
+title = "Legend"
+
+[[legend.items]]
+kind = "tunnel"
+label = "ExpressRoute link"
+
+[[legend.items]]
+kind = "peering"
+label = "VNet peering"
+
+[[legend.items]]
+kind = "step"
+label = "Numbered flow"
+
+[[legend.items]]
+kind = "resource_group"
+label = "Resource group"
+
+[[legend.items]]
+kind = "vnet"
+label = "Virtual network"
+
+[[legend.items]]
+kind = "subnet"
+label = "Subnet"

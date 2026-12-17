@@ -1,0 +1,12 @@
+name,file,used_for
+Microsoft Entra ID,icons/entra/Microsoft Entra ID color icon.svg,Tenant heading
+Subscriptions,icons/azure-v25/10002-icon-service-Subscriptions.svg,Subscription heading
+Resource Groups,icons/azure-v25/10007-icon-service-Resource-Groups.svg,Resource group headings
+ExpressRoute Circuits,icons/azure-v25/10079-icon-service-ExpressRoute-Circuits.svg,erc-primary
+Virtual Networks,icons/azure-v25/10061-icon-service-Virtual-Networks.svg,Virtual network headings
+Virtual Network Gateways,icons/azure-v25/10063-icon-service-Virtual-Network-Gateways.svg,vgw-er-hub
+Firewalls,icons/azure-v25/10084-icon-service-Firewalls.svg,afw-hub
+Bastions,icons/azure-v25/02422-icon-service-Bastions.svg,bas-hub
+Network Security Groups,icons/azure-v25/10067-icon-service-Network-Security-Groups.svg,nsg-workload-prod and nsg-workload-nonprod
+Virtual Machine,icons/azure-v25/10021-icon-service-Virtual-Machine.svg,vm-prod-01 vm-prod-02 vm-nonprod-01 vm-nonprod-02
+Log Analytics Workspaces,icons/azure-v25/00009-icon-service-Log-Analytics-Workspaces.svg,log-platform
