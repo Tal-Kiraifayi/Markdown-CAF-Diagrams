@@ -9,6 +9,7 @@ CAF-style Azure architecture diagrams as Markdown pages and SVG images, viewed o
 
 - [Hub-and-spoke network with ExpressRoute to on-premises](diagrams/hub-spoke-expressroute/README.md) (prototype)
 - [Project Hallonia as a self-hosted home lab](diagrams/hallonia-home-lab/README.md) (prototype)
+- [MC Doggo Mod: home-lab operation](diagrams/mc-doggo-home-lab/README.md) (prototype)
 
 Build and check a diagram (Python 3.11+, standard library only):
 

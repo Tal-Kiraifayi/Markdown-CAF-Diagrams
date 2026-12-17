@@ -45,6 +45,10 @@ STYLE = {
     "rg_stroke": "#4672C4",           # dashed 6,3 blue: a resource group
     "flow_stroke": "#000000",         # solid 1.25px: a work flow
     "api_stroke": "#000000",          # dashed 6,4: calls to an API
+    # Added for the network boundaries (not measured from a Learn diagram).
+    "firewall_stroke": "#A4262C",     # solid 1px dark red: a firewall or router point on a boundary
+    "firewall_fill": "#FDE7E9",       # light red fill for the firewall box
+    "tunnel_stroke": "#4672C4",       # solid 3px blue, no arrowhead: a site-to-site VPN tunnel
 }
 
 # Border attributes and fill for each container kind, shared by containers and the legend.
@@ -58,6 +62,7 @@ CONTAINER_STYLES = {
     "group": ('stroke="none"', STYLE["group_fill"]),
     "subscription": (f'stroke="{STYLE["subscription_stroke"]}" stroke-width="1"', "#FFFFFF"),
     "resource_group": (f'stroke="{STYLE["rg_stroke"]}" stroke-width="1" stroke-dasharray="6 3"', "#FFFFFF"),
+    "firewall": (f'stroke="{STYLE["firewall_stroke"]}" stroke-width="1"', STYLE["firewall_fill"]),
 }
 
 # Line attributes for each connection kind, shared by connections and the legend.
@@ -68,6 +73,7 @@ LINE_STYLES = {
                    f'stroke-linecap="round" marker-end="url(#arrow-diagnostic)"'),
     "flow": f'stroke="{STYLE["flow_stroke"]}" stroke-width="1.25" marker-end="url(#arrow-traffic)"',
     "api": f'stroke="{STYLE["api_stroke"]}" stroke-width="1.25" stroke-dasharray="6 4" marker-end="url(#arrow-traffic)"',
+    "tunnel": f'stroke="{STYLE["tunnel_stroke"]}" stroke-width="3"',
 }
 
 ICON_SIZE = 40
@@ -131,6 +137,8 @@ class Builder:
             corner_xy = (cx, cy)
             self.parts.append(image(self.icon(c["icon"]), cx, cy, CORNER_ICON_SIZE))
 
+        if not c.get("label"):
+            return  # an unlabelled box, such as a firewall stripe named by a node beside it
         label = c["label"].split("\n")
         pos = c.get("label_pos", "top-center")
         size = CONTAINER_LABEL_SIZE
@@ -255,6 +263,8 @@ class Builder:
             self.node(n)
         for nt in self.spec.get("notes", []):
             self.note(nt)
+        for a in self.spec.get("annotations", []):
+            self.parts.append(self.annotation(a["at"][0], a["at"][1], a["text"]))
         for s in self.spec.get("steps", []):
             self.parts.append(self.step(s["at"][0], s["at"][1], s["number"]))
         if "legend" in self.spec:

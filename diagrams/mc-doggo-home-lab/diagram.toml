@@ -1,0 +1,523 @@
+# MC Doggo Mod drawn as a home-lab operation, in the style of a CAF landing zone diagram.
+# Built by tools/build_diagram.py into diagram.svg. Coordinates are SVG user units (px), origin top-left.
+# Nodes are placed by the centre of their icon. Connections run from one node's side to another's,
+# through optional waypoints ("via"); "start" and "end" replace the anchor points where a line
+# starts or stops at a container edge or beside another line.
+# Public repository: generic names only. No people, hostnames, addresses, ports, world or server names.
+
+[diagram]
+title = "MC Doggo Mod: home-lab operation"
+version = "0.1 (prototype)"
+date = "2026-12-16"
+width = 1850
+height = 1024
+description = "MC Doggo Mod assigns 25 breeds and three roles (Companion, Service, Working) to vanilla wolves in Minecraft Java 26.3; Paper and NeoForge share one Java core and breed catalog. A home lab holds one Windows 11 host. On it, the Codex app builds: it pushes a branch to a public GitHub repository and opens a pull request, and calls the OpenAI API. Claude Code sessions call the Anthropic API: the TPM/ORC session takes the owner's direction and reviews each pull request, commenting reviewed OK with the head SHA, and a Screen tester session drives the game client for manual tests. Actions CI runs on the pull request; Codex merges only on green CI plus that comment. The Doggo test server, separate from Hallonia's, is deployed from main. The release workflow publishes a Paper JAR and a NeoForge JAR to GitHub Releases, and players on the home network install them. A scheduled check-upstream workflow watches for new Minecraft or NeoForge versions. The process records live in a separate private repository."
+
+[icons]
+building = "icons/m365/Building.svg"
+tower = "icons/m365/Desktop Tower.svg"
+owner = "icons/m365/Person Desktop.svg"
+console = "icons/azure-v25/10796-icon-service-Dev-Console.svg"
+codex = "icons/m365/Window Dev Edit.svg"
+server = "icons/fluent/ic_fluent_server_24_filled.svg"
+window = "icons/m365/Window.svg"
+users = "icons/azure-v25/10230-icon-service-Users.svg"
+globe = "icons/m365/Globe.svg"
+bot = "icons/m365/Bot.svg"
+code = "icons/m365/Code.svg"
+merge = "icons/m365/Merge.svg"
+builds = "icons/azure-v25/10785-icon-service-Builds.svg"
+branch = "icons/azure-v25/10782-icon-service-Branch.svg"
+scheduler = "icons/azure-v25/10833-icon-service-Scheduler.svg"
+file = "icons/azure-v25/10800-icon-service-File.svg"
+tag = "icons/azure-v25/10014-icon-service-Tag.svg"
+router = "icons/fluent/ic_fluent_router_24_filled.svg"
+
+# ---------------------------------------------------------------- containers
+# kind: onprem | internet | service | group (and the Azure kinds, unused here).
+# Drawn in this order, so outer boxes come first.
+
+[[containers]]
+id = "homelab"
+kind = "onprem"
+label = "Home lab (on-premises)"
+label_pos = "icon-right"
+icon = "building"
+icon_corner = "tl"
+x = 24
+y = 84
+w = 800
+h = 900
+
+[[containers]]
+id = "homelan"
+kind = "vnet"
+label = "Home LAN\n<home LAN>"
+label_pos = "top-left"
+x = 44
+y = 112
+w = 760
+h = 860
+
+[[containers]]
+id = "edgefw"
+kind = "firewall"
+label = ""
+label_pos = "top-left"
+x = 860
+y = 166
+w = 24
+h = 798
+
+[[containers]]
+id = "host"
+kind = "service"
+label = "Windows 11 host"
+label_pos = "icon-right"
+icon = "tower"
+icon_corner = "tl"
+x = 164
+y = 124
+w = 620
+h = 640
+
+[[containers]]
+id = "codexapp"
+kind = "group"
+label = "Codex app"
+label_pos = "top-left"
+x = 404
+y = 164
+w = 360
+h = 150
+
+[[containers]]
+id = "sessions"
+kind = "group"
+label = "Claude Code sessions"
+label_pos = "top-left"
+x = 184
+y = 340
+w = 580
+h = 220
+
+[[containers]]
+id = "testserver"
+kind = "group"
+label = "Test server"
+label_pos = "top-left"
+x = 184
+y = 585
+w = 280
+h = 160
+
+[[containers]]
+id = "gameclient"
+kind = "group"
+label = "Game client"
+label_pos = "top-left"
+x = 484
+y = 585
+w = 280
+h = 160
+
+[[containers]]
+id = "homenetwork"
+kind = "group"
+label = "Home network"
+label_pos = "top-left"
+x = 184
+y = 800
+w = 580
+h = 160
+
+[[containers]]
+id = "internet"
+kind = "internet"
+label = "Internet and SaaS"
+label_pos = "icon-right"
+icon = "globe"
+icon_corner = "tl"
+x = 920
+y = 84
+w = 616
+h = 900
+
+[[containers]]
+id = "github"
+kind = "service"
+label = "GitHub repository (public)"
+label_pos = "top-center"
+icon = "code"
+icon_corner = "tr"
+x = 1100
+y = 130
+w = 416
+h = 630
+
+[[containers]]
+id = "releases"
+kind = "service"
+label = "GitHub Releases (one JAR per platform)"
+label_pos = "top-left"
+icon = "tag"
+icon_corner = "tr"
+x = 1100
+y = 790
+w = 416
+h = 174
+
+# ---------------------------------------------------------------- nodes
+
+[[nodes]]
+id = "owner"
+icon = "owner"
+label = "Owner"
+x = 92
+y = 400
+
+[[nodes]]
+id = "codex"
+icon = "codex"
+label = "Codex\n(builder)"
+x = 584
+y = 244
+
+[[nodes]]
+id = "tpm"
+icon = "console"
+label = "TPM/ORC\n(reviews each PR)"
+x = 600
+y = 400
+
+[[nodes]]
+id = "screentester"
+icon = "console"
+label = "Screen tester\n(drives the client)"
+x = 330
+y = 490
+
+[[nodes]]
+id = "testserver"
+icon = "server"
+label = "Doggo test server\n(separate from Hallonia's)"
+x = 324
+y = 665
+
+[[nodes]]
+id = "client"
+icon = "window"
+label = "Client for\nmanual tests"
+x = 624
+y = 665
+
+[[nodes]]
+id = "players"
+icon = "users"
+label = "Players"
+x = 474
+y = 880
+
+[[nodes]]
+id = "router"
+icon = "router"
+label = "Edge router\nand firewall"
+x = 872
+y = 106
+
+[[nodes]]
+id = "openai"
+icon = "bot"
+label = "OpenAI API\n(Codex models)"
+x = 1020
+y = 176
+
+[[nodes]]
+id = "anthropic"
+icon = "bot"
+label = "Anthropic API\n(Claude models)"
+x = 1020
+y = 520
+
+[[nodes]]
+id = "pr"
+icon = "merge"
+label = "Pull request"
+x = 1180
+y = 250
+
+[[nodes]]
+id = "ci"
+icon = "builds"
+label = "Actions: ci"
+x = 1420
+y = 250
+
+[[nodes]]
+id = "main"
+icon = "branch"
+label = "main branch"
+x = 1180
+y = 430
+
+[[nodes]]
+id = "release"
+icon = "builds"
+label = "Actions: release"
+x = 1420
+y = 470
+
+[[nodes]]
+id = "upstream"
+icon = "scheduler"
+label = "Actions: check-upstream\n(scheduled: new Minecraft\nor NeoForge versions)"
+x = 1260
+y = 620
+
+[[nodes]]
+id = "paperjar"
+icon = "file"
+label = "Paper JAR"
+x = 1230
+y = 880
+
+[[nodes]]
+id = "neoforgejar"
+icon = "file"
+label = "NeoForge JAR"
+x = 1390
+y = 880
+
+# ---------------------------------------------------------------- connections
+# kind: flow (solid) | api (dashed). One way: arrowhead at the target.
+
+[[connections]]
+from = "owner"
+from_side = "r"
+to = "tpm"
+to_side = "l"
+kind = "flow"
+label = "Direction"
+label_at = [240, 392]
+
+[[connections]]
+from = "codex"
+start = [764, 176]
+to = "openai"
+to_side = "l"
+kind = "api"
+label = "Model calls\nout: HTTPS 443"
+label_at = [945, 156]
+
+[[connections]]
+from = "codex"
+from_side = "r"
+to = "pr"
+kind = "flow"
+end = [1154, 244]
+label = "Push branch,\nopen pull request"
+label_at = [676, 220]
+
+[[connections]]
+from = "pr"
+from_side = "r"
+to = "ci"
+to_side = "l"
+kind = "flow"
+label = "Runs on the PR"
+label_at = [1330, 242]
+
+[[connections]]
+from = "tpm"
+from_side = "r"
+to = "pr"
+kind = "flow"
+via = [[1120, 400], [1120, 258]]
+end = [1154, 258]
+label = "Review: comments\n\"reviewed OK <head SHA>\""
+label_at = [700, 376]
+
+[[connections]]
+from = "sessions"
+start = [764, 520]
+to = "anthropic"
+to_side = "l"
+kind = "api"
+label = "Model calls\nout: HTTPS 443"
+label_at = [945, 500]
+
+[[connections]]
+from = "pr"
+from_side = "b"
+to = "main"
+to_side = "t"
+kind = "flow"
+label = "Codex merges on green CI\nplus \"reviewed OK\""
+label_at = [1270, 346]
+
+[[connections]]
+from = "main"
+from_side = "l"
+to = "testserver"
+to_side = "b"
+kind = "flow"
+via = [[1080, 430], [1080, 772], [324, 772]]
+label = "Deploy from main"
+label_at = [560, 790]
+
+[[connections]]
+from = "screentester"
+from_side = "b"
+to = "client"
+to_side = "t"
+kind = "flow"
+via = [[330, 572], [624, 572]]
+
+[[connections]]
+from = "client"
+from_side = "l"
+to = "testserver"
+to_side = "r"
+kind = "flow"
+
+[[connections]]
+from = "release"
+from_side = "b"
+to = "neoforgejar"
+kind = "flow"
+end = [1420, 788]
+label = "Publish"
+label_at = [1460, 700]
+
+[[connections]]
+from = "paperjar"
+start = [1100, 880]
+to = "players"
+to_side = "r"
+kind = "flow"
+label = "Install the release JAR"
+label_at = [690, 872]
+
+[[annotations]]
+at = [960, 236]
+text = "out: HTTPS 443"
+
+[[annotations]]
+at = [960, 392]
+text = "out: HTTPS 443"
+
+[[annotations]]
+at = [960, 764]
+text = "out: HTTPS 443\n(started from inside)"
+
+[[annotations]]
+at = [960, 872]
+text = "out: HTTPS 443"
+
+[[annotations]]
+at = [872, 928]
+text = "Inbound: default deny,\nno ports forwarded"
+
+# ---------------------------------------------------------------- notes
+
+[[notes]]
+x = 1560
+y = 350
+w = 270
+text = "About the mod: it assigns 25 breeds and\nthree roles (Companion, Service, Working)\nto vanilla wolves in Minecraft Java 26.3.\nPaper and NeoForge share one Java core\nand breed catalog."
+
+[[notes]]
+x = 1560
+y = 458
+w = 270
+text = "The process records live in a separate\nprivate repository."
+
+# ---------------------------------------------------------------- numbered steps
+
+[[steps]]
+number = 1
+at = [160, 400]
+text = "The owner sets direction through the TPM/ORC session."
+
+[[steps]]
+number = 2
+at = [740, 244]
+text = "Codex builds and pushes a branch to the GitHub repository, then opens a pull request."
+
+[[steps]]
+number = 3
+at = [1260, 250]
+text = "Actions CI runs on the pull request."
+
+[[steps]]
+number = 4
+at = [1050, 400]
+text = "The Claude TPM/ORC session reviews the pull request and comments \"reviewed OK <head SHA>\"."
+
+[[steps]]
+number = 5
+at = [1180, 350]
+text = "Codex merges only on green CI plus that comment."
+
+[[steps]]
+number = 6
+at = [1080, 660]
+text = "The Doggo test server is deployed from main. It is kept separate from Hallonia's test server until joint compatibility testing."
+
+[[steps]]
+number = 7
+at = [450, 572]
+text = "The Screen tester session runs the manual cases on the game client, which connects to the test server."
+
+[[steps]]
+number = 8
+at = [1420, 650]
+text = "The release workflow publishes the Paper JAR and the NeoForge JAR to GitHub Releases, and players install them."
+
+[[steps]]
+number = 8
+at = [1040, 880]
+
+# ---------------------------------------------------------------- legend
+
+[legend]
+x = 1560
+y = 84
+w = 270
+title = "Legend"
+
+[[legend.items]]
+kind = "flow"
+label = "Work flow, one way"
+
+[[legend.items]]
+kind = "api"
+label = "Model API calls"
+
+[[legend.items]]
+kind = "step"
+label = "Step, described on the page"
+
+[[legend.items]]
+kind = "onprem"
+label = "Home lab (dashed grey)"
+
+[[legend.items]]
+kind = "internet"
+label = "Internet and SaaS (long dashes)"
+
+[[legend.items]]
+kind = "service"
+label = "Host or hosted service (solid grey)"
+
+[[legend.items]]
+kind = "vnet"
+label = "Network boundary (dashed blue)"
+
+[[legend.items]]
+kind = "firewall"
+label = "Firewall on a boundary (red fill)"
+
+[[legend.items]]
+kind = "group"
+label = "Group of related parts (grey fill)"
