@@ -1,4 +1,4 @@
-# MC Doggo Mod, Minecraft Server Self Hoster at home on a separate computer in a game-server VLAN; in the style of a CAF landing zone diagram.
+# Project Hallonia, Minecraft Server Self Hoster at home, pro enthusiast: a separate computer in a game-server VLAN or DMZ; in the style of a CAF landing zone diagram.
 # Built by tools/build_diagram.py into diagram.svg. Coordinates are SVG user units (px), origin top-left.
 # Nodes are placed by the centre of their icon. Connections run from one node's side to another's,
 # through optional waypoints ("via"); "start" and "end" replace the anchor points where a line
@@ -7,14 +7,15 @@
 # network values are placeholders such as <home LAN>.
 
 [diagram]
-title = "MC Doggo Mod: at home, separate computer"
+title = "Project Hallonia: at home, pro enthusiast"
 version = "0.1 (prototype)"
 date = "2026-12-16"
 width = 1850
-height = 990
-description = "MC Doggo Mod: at home, separate computer. The owner's Windows 11 desktop in the home LAN does development: Claude Code sessions and the Codex app build and review through a public GitHub repository and call the AI model APIs, and the game client runs there for manual tests. A separate server machine, Linux or Windows with Java 25, sits in a game-server VLAN or DMZ and runs the Doggo server; it fetches builds from main over outbound HTTPS. The edge router forwards only the game port, only to the server machine; the VLAN may not open connections into the home LAN, and admin from outside the home is over a VPN only. The release workflow publishes the Paper and NeoForge JARs to GitHub Releases. Network values are placeholders."
+height = 1250
+description = "Project Hallonia: at home, pro enthusiast. The owner's Windows 11 desktop in the home LAN does development: Claude Code sessions and the Codex app build and review through a public GitHub repository and call the AI model APIs, and the game client runs there for manual tests. A separate server machine, Linux or Windows with Java 25, sits in a game-server VLAN or DMZ and runs the Paper and NeoForge servers, one or both; it fetches builds from main over outbound HTTPS. The edge router forwards only the game port, only to the server machine; the VLAN may not open connections into the home LAN, and admin from outside the home is over WireGuard only. The server is backed up off the machine. Optional paid services (dynamic DNS, a VPN or tunnel if CGNAT blocks forwarding, off-site backup) are shown as separate boxes, with no prices. The owner reads secrets from Azure Key Vault, owner only. Network values are placeholders."
 
 [icons]
+shield = "icons/m365/Lock Shield.svg"
 building = "icons/m365/Building.svg"
 tower = "icons/m365/Desktop Tower.svg"
 owner = "icons/m365/Person Desktop.svg"
@@ -30,8 +31,7 @@ builds = "icons/azure-v25/10785-icon-service-Builds.svg"
 branch = "icons/azure-v25/10782-icon-service-Branch.svg"
 server = "icons/fluent/ic_fluent_server_24_filled.svg"
 router = "icons/fluent/ic_fluent_router_24_filled.svg"
-file = "icons/azure-v25/10800-icon-service-File.svg"
-tag = "icons/azure-v25/10014-icon-service-Tag.svg"
+keyvault = "icons/azure-v25/10245-icon-service-Key-Vaults.svg"
 
 # ---------------------------------------------------------------- containers
 
@@ -45,7 +45,7 @@ icon_corner = "tl"
 x = 24
 y = 84
 w = 900
-h = 880
+h = 1140
 
 [[containers]]
 id = "homelan"
@@ -55,7 +55,7 @@ label_pos = "top-left"
 x = 36
 y = 108
 w = 876
-h = 844
+h = 1104
 
 [[containers]]
 id = "host"
@@ -98,7 +98,7 @@ label = ""
 x = 944
 y = 166
 w = 24
-h = 786
+h = 1046
 
 [[containers]]
 id = "internet"
@@ -110,7 +110,7 @@ icon_corner = "tl"
 x = 1000
 y = 84
 w = 600
-h = 880
+h = 1140
 
 [[containers]]
 id = "github"
@@ -124,18 +124,6 @@ y = 120
 w = 420
 h = 290
 
-[[containers]]
-id = "releases"
-kind = "service"
-label = "GitHub Releases"
-label_pos = "top-left"
-icon = "tag"
-icon_corner = "tr"
-x = 1370
-y = 450
-w = 210
-h = 160
-
 # ---------------------------------------------------------------- nodes
 
 [[nodes]]
@@ -148,14 +136,14 @@ y = 610
 [[nodes]]
 id = "sessions"
 icon = "console"
-label = "Claude Code sessions\n(TPM/ORC, Screen tester)"
+label = "Claude Code sessions\n(builders, TPM, desk)"
 x = 246
 y = 250
 
 [[nodes]]
 id = "codex"
 icon = "codex"
-label = "Codex app\n(builder)"
+label = "Codex app\n(second reviewer)"
 x = 246
 y = 360
 
@@ -179,13 +167,6 @@ icon = "bot"
 label = "Anthropic API\n(Claude models)"
 x = 1080
 y = 180
-
-[[nodes]]
-id = "openai"
-icon = "bot"
-label = "OpenAI API\n(Codex models)"
-x = 1080
-y = 290
 
 [[nodes]]
 id = "pr"
@@ -216,18 +197,25 @@ x = 1470
 y = 860
 
 [[nodes]]
-id = "testserver"
+id = "paper"
 icon = "server"
-label = "Doggo server\n(Paper or NeoForge)"
-x = 685
+label = "Paper server"
+x = 600
 y = 800
 
 [[nodes]]
-id = "jars"
-icon = "file"
-label = "Release JARs"
-x = 1470
-y = 530
+id = "neoforge"
+icon = "server"
+label = "NeoForge server"
+x = 770
+y = 800
+
+[[nodes]]
+id = "keyvault"
+icon = "keyvault"
+label = "Key Vault\n(Azure, owner-only)"
+x = 1080
+y = 610
 
 # ---------------------------------------------------------------- connections
 
@@ -255,7 +243,7 @@ to = "pr"
 kind = "flow"
 via = [[1260, 250], [1260, 192]]
 end = [1294, 192]
-label = "Review: comments\n\"reviewed OK <head SHA>\""
+label = "Push branch,\nopen pull request"
 label_at = [350, 230]
 
 [[connections]]
@@ -265,15 +253,8 @@ to = "pr"
 kind = "flow"
 via = [[1280, 360], [1280, 208]]
 end = [1294, 208]
-label = "Push branch,\nopen pull request"
+label = "Review"
 label_at = [350, 340]
-
-[[connections]]
-from = "codex"
-start = [436, 290]
-to = "openai"
-to_side = "l"
-kind = "api"
 
 [[connections]]
 from = "pr"
@@ -296,7 +277,7 @@ label_at = [1360, 280]
 [[connections]]
 from = "main"
 from_side = "b"
-to = "testserver"
+to = "neoforge"
 kind = "flow"
 via = [[1320, 750]]
 end = [870, 750]
@@ -306,7 +287,7 @@ label_at = [1150, 742]
 [[connections]]
 from = "client"
 from_side = "r"
-to = "testserver"
+to = "neoforge"
 kind = "traffic"
 via = [[685, 462]]
 end = [685, 700]
@@ -316,20 +297,20 @@ label_at = [560, 452]
 [[connections]]
 from = "players"
 from_side = "l"
-to = "testserver"
+to = "neoforge"
 kind = "traffic"
 end = [870, 860]
 label = "Inbound: port forward, TCP <game port> (default 25565),\nto the server machine only"
 label_at = [1170, 838]
 
 [[connections]]
-from = "jars"
-from_side = "b"
-to = "players"
-to_side = "t"
-kind = "flow"
-label = "Download the JAR"
-label_at = [1520, 700]
+from = "owner"
+from_side = "r"
+to = "keyvault"
+to_side = "l"
+kind = "traffic"
+label = "Secrets: HTTPS 443, owner only"
+label_at = [330, 602]
 
 # ---------------------------------------------------------------- notes
 
@@ -337,7 +318,7 @@ label_at = [1520, 700]
 x = 56
 y = 700
 w = 390
-text = "Inter-VLAN rules: the home LAN may reach the game\nport and admin (SSH or RDP) on the server machine;\nthe VLAN may not open connections into the LAN.\nAdmin from outside the home only over a VPN."
+text = "Inter-VLAN rules: the home LAN may reach the game\nport and admin (SSH or RDP) on the server machine;\nthe VLAN may not open connections into the LAN.\nAdmin from outside the home only over WireGuard."
 
 # ---------------------------------------------------------------- crossing labels
 
@@ -355,7 +336,7 @@ text = "out: HTTPS 443"
 
 [[annotations]]
 at = [956, 905]
-text = "Inbound: only\nTCP <game port>"
+text = "Inbound: only\nTCP <game port>\nand WireGuard"
 
 # ---------------------------------------------------------------- numbered steps
 
@@ -366,8 +347,8 @@ text = "The owner sets direction through the Claude Code sessions on the desktop
 
 [[steps]]
 number = 2
-at = [1200, 360]
-text = "Codex builds and pushes a branch, then opens a pull request."
+at = [1200, 250]
+text = "Builders push branches and open a pull request."
 
 [[steps]]
 number = 3
@@ -376,18 +357,18 @@ text = "Actions CI runs on the pull request."
 
 [[steps]]
 number = 4
-at = [1200, 250]
-text = "The TPM/ORC session reviews and comments \"reviewed OK <head SHA>\"."
+at = [1200, 360]
+text = "Codex, the second reviewer, reviews the pull request."
 
 [[steps]]
 number = 5
 at = [1320, 274]
-text = "Codex merges only on green CI plus that comment."
+text = "Branch protection gates the merge to main."
 
 [[steps]]
 number = 6
 at = [1320, 650]
-text = "The server machine, in its own VLAN or DMZ, fetches the build from main over outbound HTTPS and runs the Doggo server."
+text = "The server machine, in its own VLAN or DMZ, fetches the build from main over outbound HTTPS and runs the Paper and NeoForge servers, either one or both together."
 
 [[steps]]
 number = 7
@@ -400,6 +381,90 @@ at = [1290, 860]
 text = "Players on the internet join on the home's public address; the router forwards only the game port, only to the server machine."
 
 # ---------------------------------------------------------------- legend
+
+[[containers]]
+id = "optional"
+kind = "group"
+label = "Optional paid services (named here, no prices)"
+label_pos = "top-left"
+x = 1030
+y = 1075
+w = 560
+h = 140
+
+[[containers]]
+id = "backupbox"
+kind = "service"
+label = ""
+x = 1045
+y = 1100
+w = 170
+h = 105
+
+[[containers]]
+id = "ddnsbox"
+kind = "service"
+label = ""
+x = 1225
+y = 1100
+w = 170
+h = 105
+
+[[containers]]
+id = "vpnbox"
+kind = "service"
+label = ""
+x = 1405
+y = 1100
+w = 170
+h = 105
+
+[[nodes]]
+id = "backup"
+icon = "server"
+label = "Off-site backup\n(off the machine)"
+x = 1130
+y = 1130
+
+[[nodes]]
+id = "ddns"
+icon = "globe"
+label = "Dynamic DNS\n(if the address changes)"
+x = 1310
+y = 1130
+
+[[nodes]]
+id = "tunnelsvc"
+icon = "shield"
+label = "VPN or tunnel service\n(if CGNAT blocks forwarding)"
+x = 1490
+y = 1130
+
+[[nodes]]
+id = "away"
+icon = "owner"
+label = "Owner, away\nfrom home"
+x = 1190
+y = 975
+
+[[connections]]
+from = "srv"
+start = [800, 920]
+to = "backup"
+via = [[800, 1130]]
+end = [1043, 1130]
+kind = "flow"
+label = "Backup copy, off the machine"
+label_at = [868, 1122]
+
+[[connections]]
+from = "away"
+from_side = "l"
+to = "router"
+end = [968, 975]
+kind = "tunnel"
+label = "Admin from outside:\nWireGuard, UDP <vpn port>"
+label_at = [1066, 995]
 
 [legend]
 x = 1630
@@ -442,3 +507,11 @@ label = "Network or VLAN"
 [[legend.items]]
 kind = "firewall"
 label = "Firewall (red fill)"
+
+[[legend.items]]
+kind = "tunnel"
+label = "WireGuard tunnel"
+
+[[legend.items]]
+kind = "group"
+label = "Optional services (grey fill)"

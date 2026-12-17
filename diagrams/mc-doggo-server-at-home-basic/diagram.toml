@@ -1,0 +1,213 @@
+# MC Doggo Mod, Minecraft Server Self Hoster at home on a basic home network: two computers behind the ISP's router; in the style of a CAF landing zone diagram.
+# Built by tools/build_diagram.py into diagram.svg. Coordinates are SVG user units (px), origin top-left.
+# Nodes are placed by the centre of their icon. Connections run from one node's side to another's,
+# through optional waypoints ("via"); "start" and "end" replace the anchor points where a line
+# starts or stops at a container edge or beside another line.
+# Public repository: generic names only. Kept simple on purpose: written for players, not network admins.
+
+[diagram]
+title = "MC Doggo Mod: at home, basic home network"
+version = "0.2 (prototype)"
+date = "2026-12-16"
+width = 1680
+height = 700
+description = "MC Doggo Mod: at home, basic home network. Two computers on the same home network, behind the router the ISP supplied, set up as it comes: the player's PC runs Minecraft, and a second computer, left on, runs a Paper or NeoForge server with Java 25 and the MC Doggo plugin or mod from GitHub Releases. The player joins on the server computer's home address. Friends outside the house can join only if the router forwards one port to the server computer."
+
+[icons]
+building = "icons/m365/Building.svg"
+tower = "icons/m365/Desktop Tower.svg"
+window = "icons/m365/Window.svg"
+users = "icons/azure-v25/10230-icon-service-Users.svg"
+globe = "icons/m365/Globe.svg"
+server = "icons/fluent/ic_fluent_server_24_filled.svg"
+router = "icons/fluent/ic_fluent_router_24_filled.svg"
+file = "icons/azure-v25/10800-icon-service-File.svg"
+tag = "icons/azure-v25/10014-icon-service-Tag.svg"
+
+# ---------------------------------------------------------------- containers
+
+[[containers]]
+id = "home"
+kind = "onprem"
+label = "Home (one home network; the ISP's router as it comes)"
+label_pos = "icon-right"
+icon = "building"
+icon_corner = "tl"
+x = 24
+y = 84
+w = 900
+h = 560
+
+[[containers]]
+id = "pc"
+kind = "service"
+label = "Your PC (you play here)"
+label_pos = "icon-right"
+icon = "tower"
+icon_corner = "tl"
+x = 64
+y = 150
+w = 300
+h = 220
+
+[[containers]]
+id = "srv"
+kind = "service"
+label = "Server computer (left on; Java 25)"
+label_pos = "icon-right"
+icon = "tower"
+icon_corner = "tl"
+x = 480
+y = 150
+w = 400
+h = 220
+
+[[containers]]
+id = "internet"
+kind = "internet"
+label = "Internet"
+label_pos = "icon-right"
+icon = "globe"
+icon_corner = "tl"
+x = 960
+y = 84
+w = 460
+h = 560
+
+[[containers]]
+id = "releases"
+kind = "service"
+label = "GitHub Releases"
+label_pos = "top-left"
+icon = "tag"
+icon_corner = "tr"
+x = 990
+y = 130
+w = 400
+h = 150
+
+# ---------------------------------------------------------------- nodes
+
+[[nodes]]
+id = "client"
+icon = "window"
+label = "Minecraft\n(you play)"
+x = 214
+y = 270
+
+[[nodes]]
+id = "server"
+icon = "server"
+label = "Paper or NeoForge server\n(plugin or mod added)"
+x = 680
+y = 270
+
+[[nodes]]
+id = "router"
+icon = "router"
+label = "Internet box from your ISP\n(router)"
+x = 680
+y = 530
+
+[[nodes]]
+id = "jars"
+icon = "file"
+label = "Release JAR\n(plugin or mod)"
+x = 1190
+y = 210
+
+[[nodes]]
+id = "friends"
+icon = "users"
+label = "Friends outside the\nhouse (optional)"
+x = 1190
+y = 530
+
+# ---------------------------------------------------------------- connections
+
+[[connections]]
+from = "jars"
+from_side = "l"
+to = "server"
+to_side = "r"
+kind = "flow"
+via = [[920, 210], [920, 270]]
+label = "Download the release"
+label_at = [1050, 202]
+
+[[connections]]
+from = "client"
+from_side = "r"
+to = "server"
+to_side = "l"
+kind = "traffic"
+label = "Join on the server\ncomputer's home address"
+label_at = [422, 236]
+
+[[connections]]
+from = "friends"
+from_side = "l"
+to = "router"
+to_side = "r"
+kind = "traffic"
+label = "One port forward\n(only if friends join from outside)"
+label_at = [1065, 500]
+
+[[connections]]
+from = "router"
+from_side = "t"
+to = "server"
+to_side = "b"
+kind = "traffic"
+
+# ---------------------------------------------------------------- numbered steps
+
+[[steps]]
+number = 1
+at = [920, 240]
+text = "Install: on the server computer, download the MC Doggo release and Java 25."
+
+[[steps]]
+number = 2
+at = [790, 330]
+text = "Start the server and leave that computer on while people play."
+
+[[steps]]
+number = 3
+at = [422, 290]
+text = "Join from Minecraft on your PC, using the server computer's home address."
+
+[[steps]]
+number = 4
+at = [1060, 530]
+text = "Optional: friends outside the house need one port forward on the router to the server computer."
+
+[legend]
+x = 1450
+y = 84
+w = 200
+title = "Legend"
+
+[[legend.items]]
+kind = "flow"
+label = "Download, one way"
+
+[[legend.items]]
+kind = "traffic"
+label = "Game connection"
+
+[[legend.items]]
+kind = "step"
+label = "Step, on the page"
+
+[[legend.items]]
+kind = "onprem"
+label = "Home (dashed grey)"
+
+[[legend.items]]
+kind = "internet"
+label = "Internet (long dashes)"
+
+[[legend.items]]
+kind = "service"
+label = "Computer or service"

@@ -12,9 +12,10 @@ version = "0.1 (prototype)"
 date = "2026-12-16"
 width = 2150
 height = 1080
-description = "Project Hallonia: outside the home, different computer. The owner's desktop at home is used for development only: Claude Code sessions and the Codex app build and review through a public GitHub repository and call the AI model APIs. The test servers run on the owner's own hardware in a leased rack at a colocation facility, inside a game-server VLAN behind the colo edge firewall, reached from the home lab over a site-to-site VPN that carries admin and manual-test traffic; they fetch builds from main over outbound HTTPS. A rented dedicated server at a hosting provider runs the public game server: players connect from the internet on the game port only, behind the provider's DDoS filtering, and the owner administers it over its own VPN. The owner reads secrets from Azure Key Vault, owner only. Network values are placeholders."
+description = "Project Hallonia: outside the home, different computer. The owner's desktop at home is used for development only: Claude Code sessions and the Codex app build and review through a public GitHub repository and call the AI model APIs. The test servers run on the owner's own hardware in a leased rack at a colocation facility, inside a game-server VLAN behind the colo edge firewall, reached from the home lab over a WireGuard site-to-site tunnel that carries admin and manual-test traffic; they fetch builds from main over outbound HTTPS. A rented dedicated server or VPS at a hosting provider runs the public game server on a static public IP: players connect from the internet on the game port only, through the provider's DDoS filtering, and the owner administers it over WireGuard. Fee boundaries are marked: at the colo the owner's hardware is free and the facility charges for space, power and network; the rented server or VPS is on the provider's price list. The owner reads secrets from Azure Key Vault, owner only. Network values are placeholders."
 
 [icons]
+shield = "icons/m365/Lock Shield.svg"
 building = "icons/m365/Building.svg"
 tower = "icons/m365/Desktop Tower.svg"
 owner = "icons/m365/Person Desktop.svg"
@@ -104,7 +105,7 @@ h = 290
 [[containers]]
 id = "colo"
 kind = "onprem"
-label = "Colocation facility (owner's hardware in a leased rack)"
+label = "Colocation facility (owner's hardware in a leased rack)\nFee boundary: space, power and network, from the facility's quote"
 label_pos = "icon-right"
 icon = "building"
 icon_corner = "tl"
@@ -145,7 +146,7 @@ h = 404
 [[containers]]
 id = "provider"
 kind = "onprem"
-label = "Hosting provider (rented dedicated server)"
+label = "Hosting provider (rented dedicated server or VPS)\nFee boundary: everything inside, on the provider's price list"
 label_pos = "icon-right"
 icon = "building"
 icon_corner = "tl"
@@ -262,21 +263,21 @@ y = 860
 [[nodes]]
 id = "rented"
 icon = "server"
-label = "Rented dedicated server\n(public game server)"
+label = "Rented dedicated server\nor VPS (public game server)"
 x = 1500
 y = 860
 
 [[nodes]]
 id = "paper"
 icon = "server"
-label = "Paper server\n(owner's hardware)"
+label = "Paper server\n(owner's hardware: free)"
 x = 1420
 y = 250
 
 [[nodes]]
 id = "neoforge"
 icon = "server"
-label = "NeoForge server\n(owner's hardware)"
+label = "NeoForge server\n(owner's hardware: free)"
 x = 1600
 y = 250
 
@@ -370,17 +371,31 @@ to = "neoforge"
 to_side = "b"
 kind = "traffic"
 via = [[1600, 462]]
-label = "Manual tests: TCP <game port>, inside the VPN"
+label = "Manual tests: TCP <game port>, inside the WireGuard tunnel"
 label_at = [700, 478]
 
 [[connections]]
 from = "players"
 from_side = "r"
-to = "rented"
+to = "ddos"
 to_side = "l"
 kind = "traffic"
 label = "Inbound: Minecraft, TCP <game port> (default 25565),\nto this server only"
-label_at = [1000, 838]
+label_at = [880, 838]
+
+[[connections]]
+from = "ddos"
+from_side = "r"
+to = "rented"
+to_side = "l"
+kind = "traffic"
+
+[[nodes]]
+id = "ddos"
+icon = "shield"
+label = "DDoS filtering\n(provider edge)"
+x = 1100
+y = 860
 
 [[connections]]
 from = "homerouter"
@@ -415,23 +430,23 @@ text = "out: HTTPS 443"
 
 [[annotations]]
 at = [860, 442]
-text = "Site-to-site VPN, UDP <vpn port>: admin and manual tests ride inside it"
+text = "WireGuard site-to-site, UDP <vpn port>: admin and manual tests ride inside it"
 
 [[annotations]]
 at = [496, 540]
-text = "Inbound: the VPN only,\nnothing else forwarded"
+text = "Inbound: WireGuard only,\nnothing else forwarded"
 
 [[annotations]]
 at = [1230, 520]
-text = "Inbound: the VPN only,\nfrom <home public IP>"
+text = "Static public IP;\ninbound: WireGuard only,\nfrom <home public IP>"
 
 [[annotations]]
 at = [1230, 950]
-text = "Provider DDoS filtering;\ninbound: game port\nand admin VPN only"
+text = "Static public IP;\ninbound: game port\nand WireGuard only"
 
 [[annotations]]
 at = [900, 992]
-text = "Admin VPN to the rented server, UDP <vpn port>: no admin ports open to the internet"
+text = "WireGuard admin tunnel to the rented server, UDP <vpn port>: no admin ports open to the internet"
 
 # ---------------------------------------------------------------- numbered steps
 
@@ -468,12 +483,12 @@ text = "The test servers on the owner's hardware in the colocation facility fetc
 [[steps]]
 number = 7
 at = [1000, 462]
-text = "Manual tests run from the game client at home to the colo test servers, inside the site-to-site VPN."
+text = "Manual tests run from the game client at home to the colo test servers, inside the WireGuard tunnel."
 
 [[steps]]
 number = 8
-at = [1100, 860]
-text = "Players join the rented public game server: only the game port is open inbound. The owner deploys builds and administers it over its own VPN."
+at = [1168, 860]
+text = "Players join the rented public game server: only the game port is open inbound. The owner deploys builds and administers it over WireGuard."
 
 # ---------------------------------------------------------------- legend
 
@@ -497,7 +512,7 @@ label = "Game or secret traffic (dotted)"
 
 [[legend.items]]
 kind = "tunnel"
-label = "VPN tunnel (thick blue)"
+label = "WireGuard tunnel (thick blue)"
 
 [[legend.items]]
 kind = "step"
