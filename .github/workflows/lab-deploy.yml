@@ -82,7 +82,7 @@ jobs:
       LAB_PAPER_BUILD: ${{ inputs.paper_build }}
       LAB_EULA: ${{ inputs.accept_minecraft_eula }}
       LAB_SSH_PUBLIC_KEY: ${{ vars.LAB_SSH_PUBLIC_KEY }}
-      LAB_BUDGET_EMAIL: ${{ vars.LAB_BUDGET_EMAIL }}
+      LAB_BUDGET_EMAIL: ${{ secrets.LAB_BUDGET_EMAIL }}
       LAB_BUDGET_AMOUNT: ${{ vars.LAB_BUDGET_AMOUNT || '10' }}
     steps:
       - name: Check inputs
@@ -93,7 +93,7 @@ jobs:
           [[ "$LAB_SSH_CIDR" =~ ^[0-9]{1,3}(\.[0-9]{1,3}){3}/[0-9]{1,2}$ ]] || { echo "::error::ssh_source_cidr must be an IPv4 CIDR"; exit 1; }
           [[ "$LAB_SSH_CIDR" != "0.0.0.0/0" ]] || { echo "::error::SSH open to the internet is not allowed"; exit 1; }
           [[ -n "$LAB_SSH_PUBLIC_KEY" ]] || { echo "::error::repository or environment variable LAB_SSH_PUBLIC_KEY is not set"; exit 1; }
-          [[ -n "$LAB_BUDGET_EMAIL" ]] || { echo "::error::repository or environment variable LAB_BUDGET_EMAIL is not set"; exit 1; }
+          [[ -n "$LAB_BUDGET_EMAIL" ]] || { echo "::error::repository secret LAB_BUDGET_EMAIL is not set"; exit 1; }
           [[ "$LAB_EULA" == "true" ]] || echo "::warning::Minecraft EULA not accepted: the VM deploys but Paper will not start, so the smoke check will fail."
           echo "LAB_EXPIRES_ON=$(date -u -d "+${LAB_DAYS} days" +%F)" >> "$GITHUB_ENV"
           echo "LAB_DEPLOYMENT=caf-lab-${LAB_RG#rg-caf-lab-}-${GITHUB_RUN_ID}" >> "$GITHUB_ENV"

@@ -1,0 +1,11 @@
+# gitleaks configuration: the default rules plus one narrow allowlist entry.
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "The pinned azure/login commit SHA (a public action release, v3.1.0) matches the sourcegraph-access-token pattern"
+targetRules = ["sourcegraph-access-token"]
+condition = "AND"
+paths = ['''(^|[\\/])\.github[\\/]workflows[\\/]lab-[a-z-]+\.yml$''']
+regexTarget = "line"
+regexes = ['''^\s*uses: azure/login@a641126d1b8aa4d1fa005f4f92df94a3a4c4c906 # v3\.1\.0\s*$''']

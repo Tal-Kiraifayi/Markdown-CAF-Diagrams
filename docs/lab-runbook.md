@@ -55,10 +55,11 @@ Done once per subscription, in the Azure portal or with the Azure CLI, by someon
    | `AZURE_TENANT_ID` | the tenant ID |
    | `AZURE_SUBSCRIPTION_ID` | the credit subscription's ID |
    | `LAB_SSH_PUBLIC_KEY` | your OpenSSH public key (`ssh-ed25519 AAAA...`) |
-   | `LAB_BUDGET_EMAIL` | the address for budget alerts |
    | `LAB_BUDGET_AMOUNT` | optional, default 10 (billing currency per month) |
 
-   Put the last three on the `lab` environment instead if you prefer them out of the repository-wide list.
+   Put the last two on the `lab` environment instead if you prefer them out of the repository-wide list.
+
+   **Repository secret** (Settings > Secrets and variables > Actions > Secrets): `LAB_BUDGET_EMAIL`, the address for budget alerts. It is a secret, not a variable, because variables print unmasked and this repository's Actions logs are public. No step echoes it; the deploy job passes it only into the deployment parameters file.
 
 ## Run order
 
@@ -77,6 +78,8 @@ Done once per subscription, in the Azure portal or with the Azure CLI, by someon
 | No lab resource group left in Resource Graph | Resource Graph, `ResourceContainers` table |
 | No subscription-scope deployment record left | `az deployment sub list` |
 | Soft-deleted Key Vaults with the lab tag | Listed only (the lab creates none). Purged only when the manual run sets `purge_soft_deleted_key_vaults`, which is irreversible. |
+
+**Delete guard.** Teardown only ever deletes a resource group that both carries `lab=caf-diagrams-experimenter` and is named `rg-caf-lab-*`. The select job filters on both, a named group failing either is refused, and the teardown job re-reads the tag from Azure right before each delete and refuses on a mismatch. Verify deletes nothing except, behind its input flag, soft-deleted Key Vaults carrying the lab tag. Because `lab-cleanup` has no reviewer, this guard is the control.
 
 Labs that are not expired are excluded from the checks, so a scheduled run does not fail because another lab is still running.
 

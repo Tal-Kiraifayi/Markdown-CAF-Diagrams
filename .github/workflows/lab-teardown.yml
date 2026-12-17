@@ -33,6 +33,7 @@ concurrency:
 
 env:
   LAB_TAG_VALUE: caf-diagrams-experimenter
+  LAB_RG_PREFIX: rg-caf-lab-
 
 jobs:
   select:
@@ -61,7 +62,15 @@ jobs:
         run: |
           set -euo pipefail
           today=$(date -u +%F)
-          az group list --tag "lab=${LAB_TAG_VALUE}" --query "[].{name:name, expires:tags.\"expires-on\"}" -o json > groups.json
+          # Guard: only groups that carry lab=<tag value> AND whose name starts with rg-caf-lab- are ever candidates.
+          # The cleanup environment has no reviewer, so this filter (re-checked before each delete) is the control.
+          az group list --tag "lab=${LAB_TAG_VALUE}" --query "[].{name:name, expires:tags.\"expires-on\"}" -o json > tagged.json
+          jq -c --arg p "$LAB_RG_PREFIX" '[.[] | select(.name | ascii_downcase | startswith($p))]' tagged.json > groups.json
+          refused=$(jq -r --arg p "$LAB_RG_PREFIX" '[.[] | select(.name | ascii_downcase | startswith($p) | not) | .name] | join(", ")' tagged.json)
+          if [[ -n "$refused" ]]; then echo "::warning::Tagged but not named ${LAB_RG_PREFIX}*, never deleted: ${refused}"; fi
+          if [[ -n "${REQUESTED_RG:-}" && ! "${REQUESTED_RG,,}" =~ ^${LAB_RG_PREFIX}[a-z0-9-]+$ ]]; then
+            echo "::error::${REQUESTED_RG} is not named ${LAB_RG_PREFIX}*; refusing."; exit 1
+          fi
           if [[ "${VERIFY_ONLY:-false}" == "true" ]]; then
             [[ -n "${REQUESTED_RG:-}" ]] || { echo "::error::verify_only needs resource_group."; exit 1; }
             targets=$(jq -cn --arg rg "$REQUESTED_RG" '[$rg]')
@@ -82,7 +91,8 @@ jobs:
             echo "| Resource group | Expires on | Action |"
             echo "|---|---|---|"
             jq -r --argjson t "$targets" '.[] | .name as $n | "| \($n) | \(.expires // "missing") | \(if ($t | index($n)) then "delete" else "keep" end) |"' groups.json
-            [[ "$(jq length groups.json)" == "0" ]] && echo "| (none) | | |"
+            if [[ "$(jq length groups.json)" == "0" ]]; then echo "| (none) | | |"; fi
+            if [[ -n "$refused" ]]; then echo; echo "Refused (tagged, but not named \`${LAB_RG_PREFIX}*\`): ${refused}"; fi
           } >> "$GITHUB_STEP_SUMMARY"
 
   teardown:
@@ -108,6 +118,12 @@ jobs:
         run: |
           set -euo pipefail
           for rg in $(jq -r '.[]' <<<"$TARGETS"); do
+            # Guard, re-checked against Azure right before the delete: lab tag AND name prefix, or refuse.
+            tag=$(az group show --name "$rg" --query "tags.lab" -o tsv 2>/dev/null || true)
+            if [[ "$tag" != "$LAB_TAG_VALUE" || ! "${rg,,}" =~ ^${LAB_RG_PREFIX}[a-z0-9-]+$ ]]; then
+              echo "::error::Refusing to delete ${rg}: it must carry lab=${LAB_TAG_VALUE} and be named ${LAB_RG_PREFIX}* (tag found: '${tag}')."
+              exit 1
+            fi
             echo "Deleting ${rg} (waits until Azure reports it gone)..."
             started=$(date -u +%FT%TZ)
             az group delete --name "$rg" --yes
