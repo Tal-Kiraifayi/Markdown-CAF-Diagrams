@@ -1,0 +1,3 @@
+# Local parameter files and build output stay out of git.
+main.bicepparam
+*.json

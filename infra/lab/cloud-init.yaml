@@ -1,0 +1,51 @@
+#cloud-config
+# Cloud self-host: Cloud lab (experimenter). Installs Java and a pinned Paper build, runs it as a systemd service.
+# The __TOKENS__ are replaced by main.bicep at deployment time.
+package_update: true
+packages:
+  - __JAVA_PACKAGE__
+  - curl
+  - jq
+users:
+  - default
+  - name: minecraft
+    system: true
+    shell: /usr/sbin/nologin
+    homedir: /opt/minecraft
+write_files:
+  - path: /etc/systemd/system/paper.service
+    permissions: "0644"
+    content: |
+      [Unit]
+      Description=Paper Minecraft server (Cloud lab)
+      After=network-online.target
+      Wants=network-online.target
+      [Service]
+      User=minecraft
+      WorkingDirectory=/opt/minecraft
+      ExecStart=/usr/bin/java -Xms1G -Xmx__HEAP__ -jar /opt/minecraft/paper.jar --nogui
+      Restart=on-failure
+      RestartSec=10
+      [Install]
+      WantedBy=multi-user.target
+  - path: /opt/minecraft/eula.txt
+    permissions: "0644"
+    content: |
+      eula=__ACCEPT_EULA__
+  - path: /usr/local/sbin/install-paper.sh
+    permissions: "0755"
+    content: |
+      #!/usr/bin/env bash
+      # Downloads the pinned Paper build and checks its SHA-256 against Paper's download API.
+      set -euo pipefail
+      build_json=$(curl -fsSL "https://fill.papermc.io/v3/projects/paper/versions/__PAPER_VERSION__/builds/__PAPER_BUILD__")
+      url=$(jq -r '.downloads["server:default"].url' <<<"$build_json")
+      sha=$(jq -r '.downloads["server:default"].checksums.sha256' <<<"$build_json")
+      curl -fsSL -o /opt/minecraft/paper.jar "$url"
+      echo "$sha  /opt/minecraft/paper.jar" | sha256sum -c -
+runcmd:
+  - [ mkdir, -p, /opt/minecraft ]
+  - [ /usr/local/sbin/install-paper.sh ]
+  - [ chown, -R, "minecraft:minecraft", /opt/minecraft ]
+  - [ systemctl, daemon-reload ]
+  - [ systemctl, enable, --now, paper.service ]
