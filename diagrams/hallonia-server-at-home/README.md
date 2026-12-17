@@ -50,7 +50,7 @@ Recommended settings:
 
 ## Cost and sizing
 
-It's free: you own the hardware. (Electricity isn't quoted because local prices vary too much.) Spike [#3](https://github.com/Tal-Kiraifayi/Markdown-CAF-Diagrams/issues/3) curates the hardware and any optional paid services, such as dynamic DNS or a VPN. For comparison, the same server on Azure: B2ms (one server) about **$18-69 a month** and B4ms (both servers) about **$33-134 a month**, play hours only to 24/7 (estimates from Azure's published prices, East US, 2026-12-16; current prices: [Linux VM pricing](https://azure.microsoft.com/pricing/details/virtual-machines/linux/) and the [Azure Pricing Calculator](https://azure.microsoft.com/pricing/calculator/); see the [cloud lab](../hallonia-cloud-lab/README.md) quotes).
+It's free: you own the hardware. (Electricity isn't quoted because local prices vary too much.) Spike [#3](https://github.com/Tal-Kiraifayi/Markdown-CAF-Diagrams/issues/3) curates the hardware and any optional paid services, such as dynamic DNS or a VPN. Renting a cloud VM instead is the Cloud Self-Host path; see the [cloud lab](../hallonia-cloud-lab/README.md).
 
 - The machine runs either server or both together.
 - Paper recommends a heap of "at least 6-10GB, no matter how few players" ([PaperMC, Aikar's flags](https://docs.papermc.io/paper/aikars-flags)); Paper needs Java 25 ([getting started](https://docs.papermc.io/paper/getting-started)). NeoForge publishes no RAM figure.
