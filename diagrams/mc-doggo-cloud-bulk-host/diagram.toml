@@ -1,0 +1,435 @@
+# MC Doggo Mod, Cloud Self-Host: a CSP or community bulk host on Azure (hub and spoke), in the style of a CAF landing zone diagram.
+# Built by tools/build_diagram.py into diagram.svg. Coordinates are SVG user units (px), origin top-left.
+# Nodes are placed by the centre of their icon. Connections run from one node's side to another's,
+# through optional waypoints ("via"); "start" and "end" replace the anchor points where a line
+# starts or stops at a container edge or beside another line.
+# Public repository: generic names only. No people, hostnames, addresses, ports, world, server or facility names;
+# network values are placeholders such as <home LAN>.
+
+[diagram]
+title = "MC Doggo Mod: Cloud Self-Host, CSP/community bulk host on Azure"
+version = "0.1 (prototype)"
+date = "2026-12-16"
+width = 1850
+height = 980
+description = "MC Doggo Mod: Cloud Self-Host, CSP/community bulk host on Azure. A hub-and-spoke design for a CSP reseller or community host running many game servers for customers. The shared hub subscription holds Azure Firewall (DNAT for each server's game port, and egress rules), one Bastion host for admin, Key Vault with a private endpoint, and Log Analytics; a DDoS Network Protection plan covers the public IPs. Spoke subscriptions, one per customer or group, hold the game server VMs or scale sets behind NSGs, peered to the hub. GitHub Actions deploys to each spoke through OIDC workload identity federation. Players connect through the firewall, optionally behind a third-party game DDoS proxy. Network values are placeholders."
+
+[icons]
+owner = "icons/m365/Person Desktop.svg"
+users = "icons/azure-v25/10230-icon-service-Users.svg"
+globe = "icons/m365/Globe.svg"
+code = "icons/m365/Code.svg"
+builds = "icons/azure-v25/10785-icon-service-Builds.svg"
+shield = "icons/m365/Lock Shield.svg"
+entra = "icons/entra/Microsoft Entra ID color icon.svg"
+subscription = "icons/azure-v25/10002-icon-service-Subscriptions.svg"
+vm = "icons/azure-v25/10021-icon-service-Virtual-Machine.svg"
+vmss = "icons/azure-v25/10034-icon-service-VM-Scale-Sets.svg"
+keyvault = "icons/azure-v25/10245-icon-service-Key-Vaults.svg"
+firewall = "icons/azure-v25/10084-icon-service-Firewalls.svg"
+bastion = "icons/azure-v25/02422-icon-service-Bastions.svg"
+ddos = "icons/azure-v25/10072-icon-service-DDoS-Protection-Plans.svg"
+loganalytics = "icons/azure-v25/00009-icon-service-Log-Analytics-Workspaces.svg"
+
+# ---------------------------------------------------------------- containers
+
+[[containers]]
+id = "internet"
+kind = "internet"
+label = "Internet and SaaS"
+label_pos = "icon-right"
+icon = "globe"
+icon_corner = "tl"
+x = 24
+y = 84
+w = 400
+h = 860
+
+[[containers]]
+id = "github"
+kind = "service"
+label = "GitHub repository"
+label_pos = "top-center"
+icon = "code"
+icon_corner = "tr"
+x = 44
+y = 120
+w = 360
+h = 140
+
+[[containers]]
+id = "azure"
+kind = "region"
+label = "Microsoft Azure (Entra tenant), one US region"
+label_pos = "top-left"
+x = 460
+y = 84
+w = 1100
+h = 860
+
+[[containers]]
+id = "hubsub"
+kind = "subscription"
+label = "Hub subscription (shared)"
+label_pos = "icon-right"
+icon = "subscription"
+icon_corner = "tl"
+x = 500
+y = 250
+w = 500
+h = 670
+
+[[containers]]
+id = "hub"
+kind = "vnet"
+label = "Hub VNet <hub VNet>"
+label_pos = "top-left"
+x = 520
+y = 300
+w = 460
+h = 600
+
+[[containers]]
+id = "hubfw"
+kind = "firewall"
+label = ""
+x = 508
+y = 520
+w = 24
+h = 360
+
+[[containers]]
+id = "spokesub"
+kind = "subscription"
+label = "Spoke subscriptions (one per customer or group)"
+label_pos = "icon-right"
+icon = "subscription"
+icon_corner = "tl"
+x = 1040
+y = 250
+w = 500
+h = 670
+
+[[containers]]
+id = "spokea"
+kind = "vnet"
+label = "Spoke VNet A <spoke A>"
+label_pos = "top-left"
+x = 1080
+y = 300
+w = 440
+h = 270
+
+[[containers]]
+id = "nsga"
+kind = "firewall"
+label = ""
+x = 1068
+y = 380
+w = 24
+h = 170
+
+[[containers]]
+id = "spokeb"
+kind = "vnet"
+label = "Spoke VNet B <spoke B>"
+label_pos = "top-left"
+x = 1080
+y = 610
+w = 440
+h = 290
+
+[[containers]]
+id = "nsgb"
+kind = "firewall"
+label = ""
+x = 1068
+y = 690
+w = 24
+h = 170
+
+# ---------------------------------------------------------------- nodes
+
+[[nodes]]
+id = "actions"
+icon = "builds"
+label = "Actions: deploy\n(OIDC per spoke)"
+x = 224
+y = 170
+
+[[nodes]]
+id = "operator"
+icon = "owner"
+label = "Operator\n(admin)"
+x = 224
+y = 400
+
+[[nodes]]
+id = "proxy"
+icon = "shield"
+label = "Game DDoS proxy\n(optional, third-party)"
+x = 224
+y = 600
+
+[[nodes]]
+id = "players"
+icon = "users"
+label = "Customers' players"
+x = 224
+y = 790
+
+[[nodes]]
+id = "entra"
+icon = "entra"
+label = "Entra ID\n(workload identity\nfederation)"
+x = 560
+y = 170
+
+[[nodes]]
+id = "ddos"
+icon = "ddos"
+label = "DDoS Network Protection plan\n(up to 100 public IPs)"
+x = 820
+y = 170
+
+[[nodes]]
+id = "firewall"
+icon = "firewall"
+label = "Azure Firewall\n(DNAT, egress)"
+x = 520
+y = 600
+
+[[nodes]]
+id = "bastion"
+icon = "bastion"
+label = "Bastion\n(one host)"
+x = 700
+y = 400
+
+[[nodes]]
+id = "keyvault"
+icon = "keyvault"
+label = "Key Vault\n(private endpoint)"
+x = 880
+y = 480
+
+[[nodes]]
+id = "loganalytics"
+icon = "loganalytics"
+label = "Log Analytics"
+x = 880
+y = 820
+
+[[nodes]]
+id = "vms"
+icon = "vm"
+label = "Game server VMs\n(B-series)"
+x = 1300
+y = 446
+
+[[nodes]]
+id = "vmss"
+icon = "vmss"
+label = "VM scale set\n(many servers)"
+x = 1300
+y = 760
+
+# ---------------------------------------------------------------- connections
+
+[[connections]]
+from = "actions"
+from_side = "r"
+to = "entra"
+to_side = "l"
+kind = "api"
+label = "OIDC token exchange (no stored secret)"
+label_at = [400, 162]
+
+[[connections]]
+from = "actions"
+from_side = "b"
+to = "vms"
+to_side = "t"
+kind = "flow"
+via = [[224, 240], [1300, 240]]
+label = "Deploy through Azure Resource Manager, per spoke"
+label_at = [1180, 232]
+
+[[connections]]
+from = "operator"
+from_side = "r"
+to = "bastion"
+to_side = "l"
+kind = "traffic"
+label = "Admin: HTTPS 443 to Bastion,\nEntra sign-in; no public SSH"
+label_at = [440, 380]
+
+[[connections]]
+from = "bastion"
+from_side = "r"
+to = "vms"
+kind = "traffic"
+via = [[1250, 400], [1250, 430]]
+end = [1274, 430]
+label = "SSH over private IPs"
+label_at = [960, 392]
+
+[[connections]]
+from = "players"
+from_side = "t"
+to = "proxy"
+to_side = "b"
+kind = "traffic"
+
+[[connections]]
+from = "proxy"
+from_side = "r"
+to = "firewall"
+to_side = "l"
+kind = "traffic"
+label = "Inbound: TCP <game port>\nper server"
+label_at = [360, 584]
+
+[[connections]]
+from = "firewall"
+start = [546, 594]
+to = "vms"
+kind = "traffic"
+via = [[1000, 594], [1000, 462]]
+end = [1274, 462]
+label = "DNAT to spoke A"
+label_at = [760, 586]
+
+[[connections]]
+from = "firewall"
+start = [546, 612]
+to = "vmss"
+to_side = "l"
+kind = "traffic"
+via = [[1020, 612], [1020, 760]]
+label = "DNAT to spoke B"
+label_at = [760, 630]
+
+[[connections]]
+from = "hub"
+start = [980, 320]
+to = "spokea"
+end = [1080, 320]
+kind = "peering"
+
+[[connections]]
+from = "hub"
+start = [980, 885]
+to = "spokeb"
+end = [1080, 885]
+kind = "peering"
+
+# ---------------------------------------------------------------- crossing labels
+
+[[annotations]]
+at = [1030, 312]
+text = "Peering"
+
+[[annotations]]
+at = [1030, 877]
+text = "Peering"
+
+[[annotations]]
+at = [700, 900]
+text = "DDoS Network Protection covers the firewall's and Bastion's public IPs"
+
+[[annotations]]
+at = [1080, 540]
+text = "NSG"
+
+[[annotations]]
+at = [1080, 870]
+text = "NSG"
+
+# ---------------------------------------------------------------- numbered steps
+
+[[steps]]
+number = 1
+at = [350, 400]
+text = "The operator administers every server through one Bastion host in the hub, signing in with Entra ID. No VM has a public admin port."
+
+[[steps]]
+number = 2
+at = [330, 170]
+text = "Each spoke's deploy workflow gets its token from Entra ID through OIDC workload identity federation."
+
+[[steps]]
+number = 3
+at = [1000, 240]
+text = "It deploys to the servers in that spoke through Azure Resource Manager."
+
+[[steps]]
+number = 4
+at = [224, 700]
+text = "Players connect to the firewall's public IPs on each server's game port, directly or through an optional game DDoS proxy."
+
+[[steps]]
+number = 5
+at = [860, 594]
+text = "Azure Firewall DNATs each game port to its server in a spoke; the spoke NSGs allow only the game port from the firewall."
+
+[[steps]]
+number = 5
+at = [860, 612]
+
+[[steps]]
+number = 6
+at = [880, 870]
+text = "The hub's Log Analytics workspace collects firewall, Bastion and NSG logs; Key Vault serves secrets through a private endpoint. The DDoS Network Protection plan covers the hub's public IPs."
+
+# ---------------------------------------------------------------- legend
+
+[legend]
+x = 1580
+y = 84
+w = 250
+title = "Legend"
+
+[[legend.items]]
+kind = "flow"
+label = "Work or control flow"
+
+[[legend.items]]
+kind = "api"
+label = "Token exchange (dashed)"
+
+[[legend.items]]
+kind = "traffic"
+label = "Network traffic (dotted)"
+
+[[legend.items]]
+kind = "peering"
+label = "VNet peering (thick grey)"
+
+[[legend.items]]
+kind = "step"
+label = "Step, described on the page"
+
+[[legend.items]]
+kind = "internet"
+label = "Internet and SaaS"
+
+[[legend.items]]
+kind = "service"
+label = "Hosted service (solid grey)"
+
+[[legend.items]]
+kind = "region"
+label = "Azure tenant (solid blue)"
+
+[[legend.items]]
+kind = "subscription"
+label = "Subscription (thin blue)"
+
+[[legend.items]]
+kind = "vnet"
+label = "VNet (light blue dashes)"
+
+[[legend.items]]
+kind = "firewall"
+label = "Firewall or NSG (red fill)"

@@ -49,6 +49,7 @@ STYLE = {
     "firewall_stroke": "#A4262C",     # solid 1px dark red: a firewall or router point on a boundary
     "firewall_fill": "#FDE7E9",       # light red fill for the firewall box
     "tunnel_stroke": "#4672C4",       # solid 3px blue, no arrowhead: a site-to-site VPN tunnel
+    "peering_stroke": "#A5A5A5",      # solid 3px grey, no arrowhead: virtual network peering
 }
 
 # Border attributes and fill for each container kind, shared by containers and the legend.
@@ -74,6 +75,7 @@ LINE_STYLES = {
     "flow": f'stroke="{STYLE["flow_stroke"]}" stroke-width="1.25" marker-end="url(#arrow-traffic)"',
     "api": f'stroke="{STYLE["api_stroke"]}" stroke-width="1.25" stroke-dasharray="6 4" marker-end="url(#arrow-traffic)"',
     "tunnel": f'stroke="{STYLE["tunnel_stroke"]}" stroke-width="3"',
+    "peering": f'stroke="{STYLE["peering_stroke"]}" stroke-width="3"',
 }
 
 ICON_SIZE = 40

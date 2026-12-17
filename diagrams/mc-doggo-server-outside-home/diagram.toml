@@ -1,0 +1,578 @@
+# MC Doggo Mod, Minecraft Server Self Hoster outside the home: servers on the owner's hardware in a colocation facility and a rented dedicated server; in the style of a CAF landing zone diagram.
+# Built by tools/build_diagram.py into diagram.svg. Coordinates are SVG user units (px), origin top-left.
+# Nodes are placed by the centre of their icon. Connections run from one node's side to another's,
+# through optional waypoints ("via"); "start" and "end" replace the anchor points where a line
+# starts or stops at a container edge or beside another line.
+# Public repository: generic names only. No people, hostnames, addresses, ports, world, server or facility names;
+# network values are placeholders such as <home LAN>.
+
+[diagram]
+title = "MC Doggo Mod: outside the home, different computer"
+version = "0.1 (prototype)"
+date = "2026-12-16"
+width = 2150
+height = 1080
+description = "MC Doggo Mod: outside the home, different computer. The owner's desktop at home is used for development only: Claude Code sessions and the Codex app build and review through a public GitHub repository and call the AI model APIs. The test servers run on the owner's own hardware in a leased rack at a colocation facility, inside a game-server VLAN behind the colo edge firewall, reached from the home lab over a site-to-site VPN that carries admin and manual-test traffic; they fetch builds from main over outbound HTTPS. A rented dedicated server at a hosting provider runs the public game server: players connect from the internet on the game port only, behind the provider's DDoS filtering, and the owner administers it over its own VPN. The release workflow publishes the Paper and NeoForge JARs to GitHub Releases. Network values are placeholders."
+
+[icons]
+building = "icons/m365/Building.svg"
+tower = "icons/m365/Desktop Tower.svg"
+owner = "icons/m365/Person Desktop.svg"
+console = "icons/azure-v25/10796-icon-service-Dev-Console.svg"
+codex = "icons/m365/Window Dev Edit.svg"
+window = "icons/m365/Window.svg"
+users = "icons/azure-v25/10230-icon-service-Users.svg"
+globe = "icons/m365/Globe.svg"
+bot = "icons/m365/Bot.svg"
+code = "icons/m365/Code.svg"
+merge = "icons/m365/Merge.svg"
+builds = "icons/azure-v25/10785-icon-service-Builds.svg"
+branch = "icons/azure-v25/10782-icon-service-Branch.svg"
+server = "icons/fluent/ic_fluent_server_24_filled.svg"
+router = "icons/fluent/ic_fluent_router_24_filled.svg"
+file = "icons/azure-v25/10800-icon-service-File.svg"
+tag = "icons/azure-v25/10014-icon-service-Tag.svg"
+
+# ---------------------------------------------------------------- containers
+
+[[containers]]
+id = "homelab"
+kind = "onprem"
+label = "Home lab (development only)"
+label_pos = "icon-right"
+icon = "building"
+icon_corner = "tl"
+x = 24
+y = 84
+w = 440
+h = 600
+
+[[containers]]
+id = "homelan"
+kind = "vnet"
+label = "Home LAN\n<home LAN>"
+label_pos = "top-left"
+x = 36
+y = 108
+w = 416
+h = 564
+
+[[containers]]
+id = "host"
+kind = "service"
+label = "Windows 11 host (the owner's desktop)"
+label_pos = "icon-right"
+icon = "tower"
+icon_corner = "tl"
+x = 56
+y = 166
+w = 380
+h = 354
+
+[[containers]]
+id = "homefw"
+kind = "firewall"
+label = ""
+x = 484
+y = 150
+w = 24
+h = 510
+
+[[containers]]
+id = "internet"
+kind = "internet"
+label = "Internet and SaaS"
+label_pos = "icon-right"
+icon = "globe"
+icon_corner = "tl"
+x = 540
+y = 84
+w = 610
+h = 960
+
+[[containers]]
+id = "github"
+kind = "service"
+label = "GitHub repository (public)"
+label_pos = "top-center"
+icon = "code"
+icon_corner = "tr"
+x = 700
+y = 120
+w = 440
+h = 290
+
+[[containers]]
+id = "releases"
+kind = "service"
+label = "GitHub Releases"
+label_pos = "top-left"
+icon = "tag"
+icon_corner = "tr"
+x = 700
+y = 660
+w = 440
+h = 150
+
+[[containers]]
+id = "colo"
+kind = "onprem"
+label = "Colocation facility (owner's hardware in a leased rack)"
+label_pos = "icon-right"
+icon = "building"
+icon_corner = "tl"
+x = 1230
+y = 84
+w = 600
+h = 500
+
+[[containers]]
+id = "colonet"
+kind = "vnet"
+label = "Colo network\n<colo subnet>"
+label_pos = "top-left"
+x = 1260
+y = 130
+w = 550
+h = 440
+
+[[containers]]
+id = "vlan"
+kind = "subnet"
+label = "Game-server VLAN (test servers)"
+label_pos = "top-left"
+x = 1330
+y = 180
+w = 460
+h = 170
+
+[[containers]]
+id = "colofw"
+kind = "firewall"
+label = ""
+x = 1218
+y = 166
+w = 24
+h = 404
+
+[[containers]]
+id = "provider"
+kind = "onprem"
+label = "Hosting provider (rented dedicated server)"
+label_pos = "icon-right"
+icon = "building"
+icon_corner = "tl"
+x = 1230
+y = 640
+w = 600
+h = 400
+
+[[containers]]
+id = "provnet"
+kind = "vnet"
+label = "Provider network\n<provider subnet>"
+label_pos = "top-left"
+x = 1260
+y = 690
+w = 550
+h = 330
+
+[[containers]]
+id = "provfw"
+kind = "firewall"
+label = ""
+x = 1218
+y = 716
+w = 24
+h = 304
+
+# ---------------------------------------------------------------- nodes
+
+[[nodes]]
+id = "owner"
+icon = "owner"
+label = "Owner"
+x = 130
+y = 610
+
+[[nodes]]
+id = "sessions"
+icon = "console"
+label = "Claude Code sessions\n(TPM/ORC, Screen tester)"
+x = 246
+y = 250
+
+[[nodes]]
+id = "codex"
+icon = "codex"
+label = "Codex app\n(builder)"
+x = 246
+y = 360
+
+[[nodes]]
+id = "client"
+icon = "window"
+label = "Game client\n(manual tests)"
+x = 246
+y = 462
+
+[[nodes]]
+id = "homerouter"
+icon = "router"
+label = "Edge router\nand firewall"
+x = 496
+y = 110
+
+[[nodes]]
+id = "anthropic"
+icon = "bot"
+label = "Anthropic API\n(Claude models)"
+x = 620
+y = 180
+
+[[nodes]]
+id = "openai"
+icon = "bot"
+label = "OpenAI API\n(Codex models)"
+x = 620
+y = 290
+
+[[nodes]]
+id = "pr"
+icon = "merge"
+label = "Pull request"
+x = 860
+y = 200
+
+[[nodes]]
+id = "ci"
+icon = "builds"
+label = "Actions CI"
+x = 1060
+y = 200
+
+[[nodes]]
+id = "main"
+icon = "branch"
+label = "main branch"
+x = 860
+y = 330
+
+[[nodes]]
+id = "colorouter"
+icon = "router"
+label = "Colo edge\nfirewall"
+x = 1190
+y = 110
+
+[[nodes]]
+id = "provrouter"
+icon = "router"
+label = "Provider edge\nfirewall"
+x = 1190
+y = 660
+
+[[nodes]]
+id = "players"
+icon = "users"
+label = "Players\n(internet)"
+x = 640
+y = 860
+
+[[nodes]]
+id = "rented"
+icon = "server"
+label = "Rented dedicated server\n(public game server)"
+x = 1500
+y = 860
+
+[[nodes]]
+id = "testserver"
+icon = "server"
+label = "Doggo test server\n(owner's hardware)"
+x = 1500
+y = 250
+
+[[nodes]]
+id = "jars"
+icon = "file"
+label = "Release JARs\n(Paper, NeoForge)"
+x = 860
+y = 740
+
+# ---------------------------------------------------------------- connections
+
+[[connections]]
+from = "owner"
+from_side = "t"
+to = "sessions"
+to_side = "l"
+kind = "flow"
+via = [[130, 250]]
+label = "Direction"
+label_at = [90, 420]
+
+[[connections]]
+from = "sessions"
+start = [436, 180]
+to = "anthropic"
+to_side = "l"
+kind = "api"
+label = "out: HTTPS 443"
+label_at = [556, 172]
+
+[[connections]]
+from = "sessions"
+from_side = "r"
+to = "pr"
+kind = "flow"
+via = [[800, 250], [800, 192]]
+end = [834, 192]
+label = "Review: comments\n\"reviewed OK <head SHA>\""
+label_at = [350, 230]
+
+[[connections]]
+from = "codex"
+from_side = "r"
+to = "pr"
+kind = "flow"
+via = [[820, 360], [820, 208]]
+end = [834, 208]
+label = "Push branch,\nopen pull request"
+label_at = [350, 340]
+
+[[connections]]
+from = "codex"
+start = [436, 290]
+to = "openai"
+to_side = "l"
+kind = "api"
+label = "out: HTTPS 443"
+label_at = [556, 282]
+
+[[connections]]
+from = "pr"
+from_side = "r"
+to = "ci"
+to_side = "l"
+kind = "flow"
+label = "Checks"
+label_at = [995, 192]
+
+[[connections]]
+from = "pr"
+from_side = "b"
+to = "main"
+to_side = "t"
+kind = "flow"
+label = "Merge"
+label_at = [900, 280]
+
+[[connections]]
+from = "main"
+from_side = "r"
+to = "testserver"
+kind = "flow"
+via = [[1300, 330], [1300, 250]]
+end = [1474, 250]
+label = "Deploy from main"
+label_at = [1010, 322]
+
+[[connections]]
+from = "homerouter"
+start = [508, 420]
+to = "colorouter"
+end = [1218, 420]
+kind = "tunnel"
+
+[[connections]]
+from = "client"
+from_side = "r"
+to = "testserver"
+to_side = "b"
+kind = "traffic"
+via = [[1500, 462]]
+label = "Manual tests: TCP <game port>, inside the VPN"
+label_at = [700, 478]
+
+[[connections]]
+from = "players"
+from_side = "r"
+to = "rented"
+to_side = "l"
+kind = "traffic"
+label = "Inbound: Minecraft, TCP <game port> (default 25565),\nto this server only"
+label_at = [1000, 838]
+
+[[connections]]
+from = "homerouter"
+start = [496, 660]
+to = "rented"
+to_side = "b"
+kind = "tunnel"
+via = [[496, 1000], [1500, 1000]]
+
+[[connections]]
+from = "jars"
+from_side = "l"
+to = "players"
+to_side = "t"
+kind = "flow"
+via = [[640, 740]]
+label = "Download the JAR"
+label_at = [740, 732]
+
+[[connections]]
+from = "jars"
+from_side = "r"
+to = "rented"
+to_side = "t"
+kind = "flow"
+via = [[1500, 740]]
+label = "Install the release"
+label_at = [1010, 732]
+
+# ---------------------------------------------------------------- notes
+
+[[notes]]
+x = 760
+y = 900
+w = 300
+text = "The process records live in a separate\nprivate repository."
+
+# ---------------------------------------------------------------- crossing labels
+
+[[annotations]]
+at = [580, 242]
+text = "out: HTTPS 443"
+
+[[annotations]]
+at = [580, 352]
+text = "out: HTTPS 443"
+
+[[annotations]]
+at = [1180, 322]
+text = "out: HTTPS 443"
+
+[[annotations]]
+at = [860, 442]
+text = "Site-to-site VPN, UDP <vpn port>: admin and manual tests ride inside it"
+
+[[annotations]]
+at = [496, 540]
+text = "Inbound: the VPN only,\nnothing else forwarded"
+
+[[annotations]]
+at = [1230, 520]
+text = "Inbound: the VPN only,\nfrom <home public IP>"
+
+[[annotations]]
+at = [1230, 950]
+text = "Provider DDoS filtering;\ninbound: game port\nand admin VPN only"
+
+[[annotations]]
+at = [900, 992]
+text = "Admin VPN to the rented server, UDP <vpn port>: no admin ports open to the internet"
+
+[[annotations]]
+at = [1180, 732]
+text = "out: HTTPS 443"
+
+# ---------------------------------------------------------------- numbered steps
+
+[[steps]]
+number = 1
+at = [130, 380]
+text = "The owner sets direction through the Claude Code sessions on the desktop, which is used for development only."
+
+[[steps]]
+number = 2
+at = [700, 360]
+text = "Codex builds and pushes a branch, then opens a pull request."
+
+[[steps]]
+number = 3
+at = [925, 200]
+text = "Actions CI runs on the pull request."
+
+[[steps]]
+number = 4
+at = [700, 250]
+text = "The TPM/ORC session reviews and comments \"reviewed OK <head SHA>\"."
+
+[[steps]]
+number = 5
+at = [860, 274]
+text = "Codex merges only on green CI plus that comment."
+
+[[steps]]
+number = 6
+at = [1090, 330]
+text = "The test servers on the owner's hardware in the colocation facility fetch the build from main (outbound HTTPS)."
+
+[[steps]]
+number = 7
+at = [1000, 462]
+text = "Manual tests run from the game client at home to the colo test servers, inside the site-to-site VPN."
+
+[[steps]]
+number = 8
+at = [1300, 740]
+text = "The release workflow publishes the JARs; the rented public server installs the release and players download the JAR."
+
+[[steps]]
+number = 8
+at = [640, 790]
+
+[[steps]]
+number = 9
+at = [1100, 860]
+text = "Players join the rented public game server: only the game port is open inbound. The owner administers it over its own VPN."
+
+# ---------------------------------------------------------------- legend
+
+[legend]
+x = 1860
+y = 84
+w = 270
+title = "Legend"
+
+[[legend.items]]
+kind = "flow"
+label = "Work flow, one way"
+
+[[legend.items]]
+kind = "api"
+label = "Model API calls"
+
+[[legend.items]]
+kind = "traffic"
+label = "Game or secret traffic (dotted)"
+
+[[legend.items]]
+kind = "tunnel"
+label = "VPN tunnel (thick blue)"
+
+[[legend.items]]
+kind = "step"
+label = "Step, described on the page"
+
+[[legend.items]]
+kind = "onprem"
+label = "Physical site (dashed grey)"
+
+[[legend.items]]
+kind = "internet"
+label = "Internet and SaaS (long dashes)"
+
+[[legend.items]]
+kind = "service"
+label = "Host or hosted service (solid grey)"
+
+[[legend.items]]
+kind = "vnet"
+label = "Network or VLAN (light blue dashes)"
+
+[[legend.items]]
+kind = "firewall"
+label = "Firewall on a boundary (red fill)"

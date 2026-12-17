@@ -1,6 +1,6 @@
 # Cloud self-host: Cloud lab (experimenter): runbook
 
-The Cloud lab is the experimenter option in the Cloud self-host path (the other option there is the CSP bulk host). It is the smallest workable Minecraft (Paper) server on Azure, meant for a subscription with a monthly credit (for example a Visual Studio subscription): deploy it, capture evidence that it ran, and remove it a few days later, leaving nothing that bills.
+The Cloud lab is the experimenter option in the Cloud self-host path (the other option there is the CSP/community bulk host). It is the smallest workable Minecraft (Paper) server on Azure, meant for a subscription with a monthly credit (for example a Visual Studio subscription): deploy it, capture evidence that it ran, and remove it a few days later, leaving nothing that bills.
 
 | Part | File |
 |---|---|

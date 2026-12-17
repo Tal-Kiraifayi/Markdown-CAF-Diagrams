@@ -1,0 +1,424 @@
+# Project Hallonia, Minecraft Server Self Hoster at home on a separate computer in a game-server VLAN; in the style of a CAF landing zone diagram.
+# Built by tools/build_diagram.py into diagram.svg. Coordinates are SVG user units (px), origin top-left.
+# Nodes are placed by the centre of their icon. Connections run from one node's side to another's,
+# through optional waypoints ("via"); "start" and "end" replace the anchor points where a line
+# starts or stops at a container edge or beside another line.
+# Public repository: generic names only. No people, hostnames, addresses, ports, world, server or facility names;
+# network values are placeholders such as <home LAN>.
+
+[diagram]
+title = "Project Hallonia: at home, separate computer"
+version = "0.1 (prototype)"
+date = "2026-12-16"
+width = 1850
+height = 990
+description = "Project Hallonia: at home, separate computer. The owner's Windows 11 desktop in the home LAN does development: Claude Code sessions and the Codex app build and review through a public GitHub repository and call the AI model APIs, and the game client runs there for manual tests. A separate server machine, Linux or Windows with Java 25, sits in a game-server VLAN or DMZ and runs the Paper and NeoForge servers, one or both; it fetches builds from main over outbound HTTPS. The edge router forwards only the game port, only to the server machine; the VLAN may not open connections into the home LAN, and admin from outside the home is over a VPN only. The owner reads secrets from Azure Key Vault, owner only. Network values are placeholders."
+
+[icons]
+building = "icons/m365/Building.svg"
+tower = "icons/m365/Desktop Tower.svg"
+owner = "icons/m365/Person Desktop.svg"
+console = "icons/azure-v25/10796-icon-service-Dev-Console.svg"
+codex = "icons/m365/Window Dev Edit.svg"
+window = "icons/m365/Window.svg"
+users = "icons/azure-v25/10230-icon-service-Users.svg"
+globe = "icons/m365/Globe.svg"
+bot = "icons/m365/Bot.svg"
+code = "icons/m365/Code.svg"
+merge = "icons/m365/Merge.svg"
+builds = "icons/azure-v25/10785-icon-service-Builds.svg"
+branch = "icons/azure-v25/10782-icon-service-Branch.svg"
+server = "icons/fluent/ic_fluent_server_24_filled.svg"
+router = "icons/fluent/ic_fluent_router_24_filled.svg"
+keyvault = "icons/azure-v25/10245-icon-service-Key-Vaults.svg"
+
+# ---------------------------------------------------------------- containers
+
+[[containers]]
+id = "homelab"
+kind = "onprem"
+label = "Home lab"
+label_pos = "icon-right"
+icon = "building"
+icon_corner = "tl"
+x = 24
+y = 84
+w = 900
+h = 880
+
+[[containers]]
+id = "homelan"
+kind = "vnet"
+label = "Home LAN\n<home LAN>"
+label_pos = "top-left"
+x = 36
+y = 108
+w = 876
+h = 844
+
+[[containers]]
+id = "host"
+kind = "service"
+label = "Windows 11 desktop (development, game client)"
+label_pos = "icon-right"
+icon = "tower"
+icon_corner = "tl"
+x = 56
+y = 166
+w = 380
+h = 354
+
+[[containers]]
+id = "vlan"
+kind = "subnet"
+label = "Game-server VLAN or DMZ\n<game VLAN>"
+label_pos = "top-left"
+x = 470
+y = 640
+w = 420
+h = 300
+
+[[containers]]
+id = "srv"
+kind = "service"
+label = "Server machine (Linux or Windows, Java 25)"
+label_pos = "icon-right"
+icon = "tower"
+icon_corner = "tl"
+x = 500
+y = 700
+w = 370
+h = 220
+
+[[containers]]
+id = "edgefw"
+kind = "firewall"
+label = ""
+x = 944
+y = 166
+w = 24
+h = 786
+
+[[containers]]
+id = "internet"
+kind = "internet"
+label = "Internet and SaaS"
+label_pos = "icon-right"
+icon = "globe"
+icon_corner = "tl"
+x = 1000
+y = 84
+w = 600
+h = 880
+
+[[containers]]
+id = "github"
+kind = "service"
+label = "GitHub repository (public)"
+label_pos = "top-center"
+icon = "code"
+icon_corner = "tr"
+x = 1160
+y = 120
+w = 420
+h = 290
+
+# ---------------------------------------------------------------- nodes
+
+[[nodes]]
+id = "owner"
+icon = "owner"
+label = "Owner"
+x = 110
+y = 610
+
+[[nodes]]
+id = "sessions"
+icon = "console"
+label = "Claude Code sessions\n(builders, TPM, desk)"
+x = 246
+y = 250
+
+[[nodes]]
+id = "codex"
+icon = "codex"
+label = "Codex app\n(second reviewer)"
+x = 246
+y = 360
+
+[[nodes]]
+id = "client"
+icon = "window"
+label = "Game client\n(manual tests)"
+x = 246
+y = 462
+
+[[nodes]]
+id = "router"
+icon = "router"
+label = "Edge router\nand firewall"
+x = 956
+y = 110
+
+[[nodes]]
+id = "anthropic"
+icon = "bot"
+label = "Anthropic API\n(Claude models)"
+x = 1080
+y = 180
+
+[[nodes]]
+id = "pr"
+icon = "merge"
+label = "Pull request"
+x = 1320
+y = 200
+
+[[nodes]]
+id = "ci"
+icon = "builds"
+label = "Actions CI"
+x = 1520
+y = 200
+
+[[nodes]]
+id = "main"
+icon = "branch"
+label = "main branch"
+x = 1320
+y = 330
+
+[[nodes]]
+id = "players"
+icon = "users"
+label = "Players\n(internet)"
+x = 1470
+y = 860
+
+[[nodes]]
+id = "paper"
+icon = "server"
+label = "Paper server"
+x = 600
+y = 800
+
+[[nodes]]
+id = "neoforge"
+icon = "server"
+label = "NeoForge server"
+x = 770
+y = 800
+
+[[nodes]]
+id = "keyvault"
+icon = "keyvault"
+label = "Key Vault\n(Azure, owner-only)"
+x = 1080
+y = 610
+
+# ---------------------------------------------------------------- connections
+
+[[connections]]
+from = "owner"
+from_side = "t"
+to = "sessions"
+to_side = "l"
+kind = "flow"
+via = [[110, 250]]
+label = "Direction"
+label_at = [80, 420]
+
+[[connections]]
+from = "sessions"
+start = [436, 180]
+to = "anthropic"
+to_side = "l"
+kind = "api"
+
+[[connections]]
+from = "sessions"
+from_side = "r"
+to = "pr"
+kind = "flow"
+via = [[1260, 250], [1260, 192]]
+end = [1294, 192]
+label = "Push branch,\nopen pull request"
+label_at = [350, 230]
+
+[[connections]]
+from = "codex"
+from_side = "r"
+to = "pr"
+kind = "flow"
+via = [[1280, 360], [1280, 208]]
+end = [1294, 208]
+label = "Review"
+label_at = [350, 340]
+
+[[connections]]
+from = "pr"
+from_side = "r"
+to = "ci"
+to_side = "l"
+kind = "flow"
+label = "Checks"
+label_at = [1455, 192]
+
+[[connections]]
+from = "pr"
+from_side = "b"
+to = "main"
+to_side = "t"
+kind = "flow"
+label = "Merge"
+label_at = [1360, 280]
+
+[[connections]]
+from = "main"
+from_side = "b"
+to = "neoforge"
+kind = "flow"
+via = [[1320, 750]]
+end = [870, 750]
+label = "Deploy from main (the server fetches it)"
+label_at = [1150, 742]
+
+[[connections]]
+from = "client"
+from_side = "r"
+to = "neoforge"
+kind = "traffic"
+via = [[685, 462]]
+end = [685, 700]
+label = "Manual tests: TCP <game port>, LAN to VLAN"
+label_at = [560, 452]
+
+[[connections]]
+from = "players"
+from_side = "l"
+to = "neoforge"
+kind = "traffic"
+end = [870, 860]
+label = "Inbound: port forward, TCP <game port> (default 25565),\nto the server machine only"
+label_at = [1170, 838]
+
+[[connections]]
+from = "owner"
+from_side = "r"
+to = "keyvault"
+to_side = "l"
+kind = "traffic"
+label = "Secrets: HTTPS 443, owner only"
+label_at = [330, 602]
+
+# ---------------------------------------------------------------- notes
+
+[[notes]]
+x = 56
+y = 700
+w = 390
+text = "Inter-VLAN rules: the home LAN may reach the game\nport and admin (SSH or RDP) on the server machine;\nthe VLAN may not open connections into the LAN.\nAdmin from outside the home only over a VPN."
+
+# ---------------------------------------------------------------- crossing labels
+
+[[annotations]]
+at = [980, 242]
+text = "out: HTTPS 443"
+
+[[annotations]]
+at = [980, 352]
+text = "out: HTTPS 443"
+
+[[annotations]]
+at = [956, 700]
+text = "out: HTTPS 443"
+
+[[annotations]]
+at = [956, 905]
+text = "Inbound: only\nTCP <game port>"
+
+# ---------------------------------------------------------------- numbered steps
+
+[[steps]]
+number = 1
+at = [110, 380]
+text = "The owner sets direction through the Claude Code sessions on the desktop, which does development and runs the game client."
+
+[[steps]]
+number = 2
+at = [1200, 250]
+text = "Builders push branches and open a pull request."
+
+[[steps]]
+number = 3
+at = [1420, 200]
+text = "Actions CI runs on the pull request."
+
+[[steps]]
+number = 4
+at = [1200, 360]
+text = "Codex, the second reviewer, reviews the pull request."
+
+[[steps]]
+number = 5
+at = [1320, 274]
+text = "Branch protection gates the merge to main."
+
+[[steps]]
+number = 6
+at = [1320, 650]
+text = "The server machine, in its own VLAN or DMZ, fetches the build from main over outbound HTTPS and runs the Paper and NeoForge servers, either one or both together."
+
+[[steps]]
+number = 7
+at = [460, 462]
+text = "Manual tests run from the game client on the desktop to the server machine, LAN to VLAN."
+
+[[steps]]
+number = 8
+at = [1290, 860]
+text = "Players on the internet join on the home's public address; the router forwards only the game port, only to the server machine."
+
+# ---------------------------------------------------------------- legend
+
+[legend]
+x = 1630
+y = 84
+w = 200
+title = "Legend"
+
+[[legend.items]]
+kind = "flow"
+label = "Work flow, one way"
+
+[[legend.items]]
+kind = "api"
+label = "Model API calls"
+
+[[legend.items]]
+kind = "traffic"
+label = "Game or secret traffic"
+
+[[legend.items]]
+kind = "step"
+label = "Step, on the page"
+
+[[legend.items]]
+kind = "onprem"
+label = "Home (dashed grey)"
+
+[[legend.items]]
+kind = "internet"
+label = "Internet and SaaS"
+
+[[legend.items]]
+kind = "service"
+label = "Machine or service"
+
+[[legend.items]]
+kind = "vnet"
+label = "Network or VLAN"
+
+[[legend.items]]
+kind = "firewall"
+label = "Firewall (red fill)"

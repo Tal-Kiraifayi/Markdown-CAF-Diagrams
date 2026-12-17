@@ -1,0 +1,301 @@
+# Project Hallonia, Minecraft Player Self Hoster on the player's PC or laptop: client and server on one machine; in the style of a CAF landing zone diagram.
+# Built by tools/build_diagram.py into diagram.svg. Coordinates are SVG user units (px), origin top-left.
+# Nodes are placed by the centre of their icon. Connections run from one node's side to another's,
+# through optional waypoints ("via"); "start" and "end" replace the anchor points where a line
+# starts or stops at a container edge or beside another line.
+# Public repository: generic names only. No people, hostnames, addresses, ports, world, server or facility names;
+# network values are placeholders such as <home LAN>.
+
+[diagram]
+title = "Project Hallonia: on the player's PC or laptop"
+version = "0.1 (prototype)"
+date = "2026-12-16"
+width = 1710
+height = 910
+description = "Project Hallonia: on the player's PC or laptop. One player's own Windows 11, macOS or Linux machine runs the game client and a Paper or NeoForge server side by side, with Java 25. The player downloads the Hallonia plugin (Paper) or mod (NeoForge) from GitHub Releases over outbound HTTPS. The client joins on localhost; friends on the home LAN join on the PC's LAN address once the OS firewall allows the game port. Friends on the internet need the home router to forward the game port to this PC only; that cannot work behind carrier-grade NAT, and joining on the public address from inside the home needs NAT loopback. Network values are placeholders."
+
+[icons]
+building = "icons/m365/Building.svg"
+tower = "icons/m365/Desktop Tower.svg"
+window = "icons/m365/Window.svg"
+users = "icons/azure-v25/10230-icon-service-Users.svg"
+globe = "icons/m365/Globe.svg"
+server = "icons/fluent/ic_fluent_server_24_filled.svg"
+router = "icons/fluent/ic_fluent_router_24_filled.svg"
+file = "icons/azure-v25/10800-icon-service-File.svg"
+tag = "icons/azure-v25/10014-icon-service-Tag.svg"
+
+# ---------------------------------------------------------------- containers
+
+[[containers]]
+id = "home"
+kind = "onprem"
+label = "Home"
+label_pos = "icon-right"
+icon = "building"
+icon_corner = "tl"
+x = 24
+y = 84
+w = 760
+h = 800
+
+[[containers]]
+id = "homelan"
+kind = "vnet"
+label = "Home LAN\n<home LAN>"
+label_pos = "top-left"
+x = 44
+y = 112
+w = 720
+h = 756
+
+[[containers]]
+id = "pc"
+kind = "service"
+label = "Player's PC or laptop (Windows 11, macOS or Linux; Java 25)"
+label_pos = "icon-right"
+icon = "tower"
+icon_corner = "tl"
+x = 84
+y = 180
+w = 640
+h = 380
+
+[[containers]]
+id = "edgefw"
+kind = "firewall"
+label = ""
+x = 804
+y = 166
+w = 24
+h = 702
+
+[[containers]]
+id = "internet"
+kind = "internet"
+label = "Internet"
+label_pos = "icon-right"
+icon = "globe"
+icon_corner = "tl"
+x = 860
+y = 84
+w = 600
+h = 800
+
+[[containers]]
+id = "releases"
+kind = "service"
+label = "GitHub Releases"
+label_pos = "top-left"
+icon = "tag"
+icon_corner = "tr"
+x = 900
+y = 130
+w = 520
+h = 160
+
+# ---------------------------------------------------------------- nodes
+
+[[nodes]]
+id = "client"
+icon = "window"
+label = "Game client\n(the player plays)"
+x = 200
+y = 330
+
+[[nodes]]
+id = "paper"
+icon = "server"
+label = "Paper server\n(plugin)"
+x = 480
+y = 290
+
+[[nodes]]
+id = "neoforge"
+icon = "server"
+label = "NeoForge server\n(mod)"
+x = 480
+y = 440
+
+[[nodes]]
+id = "lanfriends"
+icon = "users"
+label = "Friends on the home LAN"
+x = 200
+y = 720
+
+[[nodes]]
+id = "router"
+icon = "router"
+label = "Home router\n(NAT, port forward)"
+x = 816
+y = 110
+
+[[nodes]]
+id = "jars"
+icon = "file"
+label = "Release JARs\n(Paper, NeoForge)"
+x = 1160
+y = 220
+
+[[nodes]]
+id = "cgnat"
+icon = "router"
+label = "ISP router (may be\ncarrier-grade NAT)"
+x = 1000
+y = 470
+
+[[nodes]]
+id = "friends"
+icon = "users"
+label = "Friends on the internet"
+x = 1250
+y = 700
+
+# ---------------------------------------------------------------- connections
+
+[[connections]]
+from = "jars"
+from_side = "l"
+to = "paper"
+to_side = "r"
+kind = "flow"
+via = [[620, 220], [620, 290]]
+label = "Download the release JAR"
+label_at = [690, 212]
+
+[[connections]]
+from = "client"
+from_side = "r"
+to = "paper"
+to_side = "l"
+kind = "traffic"
+via = [[320, 330], [320, 290]]
+label = "localhost:<game port>"
+label_at = [340, 270]
+
+[[connections]]
+from = "client"
+from_side = "r"
+to = "neoforge"
+to_side = "l"
+kind = "traffic"
+via = [[320, 330], [320, 440]]
+
+[[connections]]
+from = "lanfriends"
+from_side = "r"
+to = "neoforge"
+to_side = "b"
+kind = "traffic"
+via = [[480, 720]]
+label = "LAN address, TCP <game port>"
+label_at = [360, 740]
+
+[[connections]]
+from = "friends"
+from_side = "l"
+to = "cgnat"
+to_side = "r"
+kind = "traffic"
+via = [[1100, 700], [1100, 470]]
+
+[[connections]]
+from = "cgnat"
+from_side = "l"
+to = "neoforge"
+to_side = "r"
+kind = "traffic"
+via = [[620, 470], [620, 440]]
+label = "Inbound: port forward, TCP <game port>\n(default 25565), to this PC only"
+label_at = [712, 490]
+
+# ---------------------------------------------------------------- notes
+
+[[notes]]
+x = 900
+y = 560
+w = 520
+text = "CGNAT (RFC 6598, 100.64.0.0/10): if the ISP shares one public address\nbetween customers, no port forward can reach this router. Use IPv6,\na tunnel or VPN service, or another hosting case."
+
+[[notes]]
+x = 64
+y = 600
+w = 500
+text = "NAT loopback (hairpinning, RFC 4787): from inside the home, the public\naddress works only if the router supports it. Otherwise join on the LAN\naddress, or map the name with a hosts-file entry or a local DNS record\n(for example Pi-hole)."
+
+# ---------------------------------------------------------------- crossing labels
+
+[[annotations]]
+at = [816, 212]
+text = "out: HTTPS 443"
+
+[[annotations]]
+at = [816, 800]
+text = "Inbound: only\nTCP <game port>,\nonly to this PC"
+
+[[annotations]]
+at = [600, 540]
+text = "OS firewall: allow TCP <game port> in"
+
+# ---------------------------------------------------------------- numbered steps
+
+[[steps]]
+number = 1
+at = [620, 255]
+text = "The player downloads the release JAR and starts a Paper or a NeoForge server on the same PC or laptop that runs the game."
+
+[[steps]]
+number = 2
+at = [320, 380]
+text = "The game client joins the local server on localhost."
+
+[[steps]]
+number = 3
+at = [300, 720]
+text = "Friends on the home LAN join on the PC's LAN address; the OS firewall must allow the game port in."
+
+[[steps]]
+number = 4
+at = [1250, 640]
+text = "Friends on the internet join on the home's public address. The router forwards only the game port, only to this PC. Behind CGNAT this cannot work."
+
+# ---------------------------------------------------------------- legend
+
+[legend]
+x = 1490
+y = 84
+w = 200
+title = "Legend"
+
+[[legend.items]]
+kind = "flow"
+label = "Download, one way"
+
+[[legend.items]]
+kind = "traffic"
+label = "Game traffic (dotted)"
+
+[[legend.items]]
+kind = "step"
+label = "Step, on the page"
+
+[[legend.items]]
+kind = "onprem"
+label = "Home (dashed grey)"
+
+[[legend.items]]
+kind = "internet"
+label = "Internet (long dashes)"
+
+[[legend.items]]
+kind = "service"
+label = "Machine or service"
+
+[[legend.items]]
+kind = "vnet"
+label = "Network (light blue)"
+
+[[legend.items]]
+kind = "firewall"
+label = "Firewall (red fill)"
