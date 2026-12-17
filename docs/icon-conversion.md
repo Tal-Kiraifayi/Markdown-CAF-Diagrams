@@ -122,3 +122,13 @@ Where the downloads live: the tools take folder paths as arguments. The Microsof
 ## Columns in `inventory/m365-visio-masters.csv`
 
 `stencil`, `master`, `master_id`; `colour_theme` (msftblue, teamspurple, productcolors, basic); `role` (icon or helper) and `helper_kind`; `drawing` (Visio geometry only, grouped Visio geometry, or embedded image with its type); `shapes`, `groups`, `geometry_rows`, `gradient_fill`; `shade_by_name`, `base_name`; `name_match_twin`, `name_match_score`, `name_match_confidence`; `svg_twin` (path inside the M365 SVG download, decided by pixels); `pixel_iou`, `pixel_colour_diff`, `twin_confidence`; `svg_source`; `notes` (stencil naming errors and pattern masters).
+
+## Decision: generic on-prem symbols (owner, 2026-12-16)
+
+Chosen on a card: "Fluent + Building + label (Recommended)".
+
+- **Server and Router:** Microsoft's Fluent UI System Icons (microsoft/fluentui-system-icons, MIT licence), used unchanged in their single colour.
+- **Datacenter:** the Microsoft 365 Building icon.
+- **Firewall appliance:** a plain box with a text label, because no Microsoft icon set has one.
+
+Every icon stays an official Microsoft file, byte-for-byte. Downloading the two Fluent files is the next step; record their source and SHA-256 in `icons/manifest.csv`.
